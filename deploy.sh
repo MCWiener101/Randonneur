@@ -6,11 +6,25 @@
 # which links dist/ to the live space.
 # Left out on purpose: the old index.v*.html backups, the tools/ scripts, and assets/textures.js
 # (a 21 MB embedded copy of the textures, only needed when the page is opened straight from disk).
+# The first time, after `npm install -g spacefast` and `sf login`, choose the name in the address and who may open it:
+#   SPACE=some-name ACCESS=public ./deploy.sh "First ride"      https://some-name.space.fast, for anyone who has the address
+#   SPACE=some-name ./deploy.sh "First ride"                    private: only you, signed in
+# and from then on:
 #   ./deploy.sh "message"     publish and make it live
 # Every publish goes live straight away. (Asking for a preview did not stop a build from the main branch going live.)
 # To undo a bad publish, from dist/:  sf rollback v26   (or whichever version number was live before)
 set -e
 cd "$(dirname "$0")"
+command -v sf >/dev/null || { echo 'The Spacefast command is missing. Run: npm install -g spacefast   then: sf login' >&2; exit 1; }
+# A name is only for the first publish. Without this check, a dist/ that has lost its link would quietly make a second site.
+NEW=''
+if [ ! -f dist/.spacefast/space.json ]; then
+  case "${SPACE:-}" in ''|*[!a-z0-9-]*|*--*) echo 'Not linked to a site yet. Choose a name (small letters, digits, single hyphens):  SPACE=some-name ACCESS=public ./deploy.sh "First ride"' >&2; exit 1;; esac
+  case "${ACCESS:=private}" in private|public) ;; *) echo 'ACCESS is either private or public.' >&2; exit 1;; esac
+  NEW="--slug $SPACE --access $ACCESS"
+elif [ -n "${SPACE:-}${ACCESS:-}" ]; then
+  echo 'Already linked to a site, so SPACE and ACCESS no longer apply. Publish with:  ./deploy.sh "message"   Change who may open it with:  sf share' >&2; exit 1
+fi
 mkdir -p dist
 find dist -mindepth 1 -maxdepth 1 ! -name .spacefast ! -name .git -exec rm -rf {} +
 mkdir -p dist/assets dist/server
@@ -19,12 +33,13 @@ mkdir -p dist/assets/sound && cp assets/sound/*.mp3 dist/assets/sound/      # wo
 cp remote/sf.jsonc remote/package.json remote/remote.html remote/remote-laptop.js dist/
 cp strava.html dist/                                                       # where Strava sends a rider back to after sign-in
 cp remote/server/index.ts dist/server/
-# the ride, with the gear shifter's laptop script added just before </body>
-sed 's|</body>|<script src="remote-laptop.js"></script>\n</body>|' index.html > dist/index.html
+# the ride, with the gear shifter's laptop script added just before </body>, and a line asking search engines to leave it out
+sed -e 's|</body>|<script src="remote-laptop.js"></script>\n</body>|' -e 's|<meta charset="utf-8">|&<meta name="robots" content="noindex">|' index.html > dist/index.html
 grep -q 'remote-laptop.js' dist/index.html
+grep -q 'content="noindex"' dist/index.html
 printf 'node_modules/\n.spacefast/\n' > dist/.gitignore
 cd dist
 [ -d .git ] || git init -q -b main
 git add -A
 git -c user.name="deploy" -c user.email="deploy@localhost" commit -q -m "${1:-Update}" --allow-empty
-sf publish . --remote -y -m "${1:-Update}" --wait
+sf publish . --remote $NEW -y --message "${1:-Update}" --wait
