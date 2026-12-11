@@ -289,7 +289,7 @@
 <div id="lapsay" aria-live="polite"><small id="lapsay-a"></small><b id="lapsay-b"></b></div>
 <div id="help" hidden role="dialog" aria-label="Help">
   <h3>Riding</h3>
-  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. The ride waits until the trainer is there, and pauses if it drops out. To look round without one, choose <b>Ride without a trainer</b> and set your power in the menu; such a ride is not recorded. A Bluetooth heart rate monitor connects from the same place.</p>
+  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. The ride waits until the trainer is there, and pauses if it drops out. To look round without one, choose <b>Ride without a trainer</b> and set your power in the menu; such a ride is not recorded, logged or kept as your best. A Bluetooth heart rate monitor connects from the same place.</p>
   <h3>Say it</h3>
   <p>Turn on <b>Voice</b> from the same place, then say:</p>
   <dl>
@@ -3605,9 +3605,12 @@ $('resume').addEventListener('click', resumeRide);
 const freshRide = () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); };
 $('again').addEventListener('click', () => { freshRide(); resumeRide(); });
 // Riding without a trainer, and back: the first watts from a trainer begin a ride of their own, so made-up and real never mix.
+// Such a ride is kept nowhere: not in the ride file, the ride log, the ghost or the best lap. So it is put away while it still counts as free,
+// and a lap begun without a trainer is not finished with one.
 const setFree = on => {
+  if (!on) { freshRide(); if (st.lapVoid) st.lapVoid(); }
   st.free = on; try { on ? sessionStorage.setItem(FREE_KEY, '1') : sessionStorage.removeItem(FREE_KEY); } catch {}
-  if (on) { setTarget(220); if (st.v < 3) st.v = 3; } else { freshRide(); toast('Trainer connected: your ride starts now'); }
+  if (on) { setTarget(220); if (st.v < 3) st.v = 3; } else toast('Trainer connected: your ride starts now');
 };
 $('wait-go').addEventListener('click', () => setDevices(true));
 $('wait-free').addEventListener('click', () => { setDevices(false); setFree(true); });
@@ -4260,7 +4263,7 @@ addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem
     const now = performance.now();
     if (!document.hidden && !halted()) ride.s += Math.min(10, (now - last) / 1000);
     last = now; ride.m = Math.round(st.dist);
-    if (ride.m < MIN) return;
+    if (st.free || ride.m < MIN) return;                  // a ride without a trainer is not logged
     const all = load().filter(r => r.t !== ride.t); all.push({ ...ride, s: Math.round(ride.s) });
     try { localStorage.setItem(KEY, JSON.stringify(all.slice(-300))); ok = true; } catch { ok = false; }
   };
@@ -4270,7 +4273,7 @@ addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem
   const day = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   const mins = s => s < 3600 ? Math.round(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
   const draw = () => {
-    const all = load().filter(r => r.t !== ride.t); if (st.dist >= MIN) all.push({ ...ride, m: Math.round(st.dist) });
+    const all = load().filter(r => r.t !== ride.t); if (!st.free && st.dist >= MIN) all.push({ ...ride, m: Math.round(st.dist) });
     const today = new Date().toDateString(), sum = f => all.filter(f).reduce((a, r) => a + r.m, 0);
     const rows = all.slice(-10).reverse().map(r => `<tr><td>${day(r.t)}</td><td class="muted">${r.c === 'leckhampton' ? 'Leckhampton' : 'Alps'}</td><td class="muted">${mins(r.s)}</td><td>${km(r.m)} km</td></tr>`).join('');
     box.innerHTML = `<h3>Ride log</h3><div class="tot"><div><b>${km(sum(r => new Date(r.t).toDateString() === today))}</b><span>km today</span></div>` +
@@ -4684,7 +4687,7 @@ let bestGhost = loadGhost();
 const ghostKmh = d => (d[d.length - 1] - d[0]) / (d.length - 1) * 3.6;
 // keep this ride as the ghost if it is long enough and faster than the one kept; true when it was
 const keepGhost = () => {
-  if (trace.length - 1 < GHOST_MIN) return false;
+  if (st.free || trace.length - 1 < GHOST_MIN) return false;      // nor is a ride without a trainer, at any speed
   const same = bestGhost && bestGhost.t === traceId;       // this ride is already the ghost: keep the longer trace of it
   if (bestGhost && (same ? trace.length <= bestGhost.d.length : ghostKmh(trace) <= ghostKmh(bestGhost.d))) return false;
   bestGhost = { t: traceId, d: trace.slice() };
@@ -4798,8 +4801,8 @@ const finishLap = () => {
   while (lap.splits.length < LN) lap.splits.push(t);
   lap.splits[LN] = t; lap.done.push(t);
   // the end of a lap is good news or no news
-  const good = !prev ? 'Your first lap here' : t < prev.t ? `Your best here, by ${secs(prev.t - t)}` : T && lap.target !== 'best' && t < T[LN] ? `${secs(T[LN] - t)} inside ${targetName()}` : '';
-  if (!prev || t < prev.t) { bestLap = { t: +t.toFixed(1), s: lap.splits.map(x => +x.toFixed(1)) }; try { localStorage.setItem(LAP_KEY, JSON.stringify(bestLap)); } catch {} lapNote(); }
+  const good = st.free ? '' : !prev ? 'Your first lap here' : t < prev.t ? `Your best here, by ${secs(prev.t - t)}` : T && lap.target !== 'best' && t < T[LN] ? `${secs(T[LN] - t)} inside ${targetName()}` : '';
+  if (!st.free && (!prev || t < prev.t)) { bestLap = { t: +t.toFixed(1), s: lap.splits.map(x => +x.toFixed(1)) }; try { localStorage.setItem(LAP_KEY, JSON.stringify(bestLap)); } catch {} lapNote(); }
   if (lap.target !== 'off') good ? lapSay(`Lap ${lap.n} · ${clockTime(t)}`, good, true, 8) : lapSay(`Lap ${lap.n}`, clockTime(t), false, 8);
   else lapSay(`Lap ${lap.n}`, clockTime(t), false, 6);          // with no target: just the lap and its time, plain, then gone
   lapPost.cross();
