@@ -22,7 +22,7 @@ async function clip(name, secs, query, setup) {
   try { fs.unlinkSync(OUT + PRE + name + '.webm'); } catch (e) {}
   const ctx = await b.newContext({ viewport: WIDE ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(g => {
-    try { localStorage.setItem('golden-hour-ride-welcomed', '1'); localStorage.setItem('golden-hour-ride-ghost-valley', g); } catch (e) {}
+    try { localStorage.setItem('rideon-welcomed', '1'); localStorage.setItem('rideon-ghost-valley', g); } catch (e) {}
     // Everything the ride sends to the speakers is also sent to a recording stream.
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (dest, ...rest) {

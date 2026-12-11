@@ -1,8 +1,10 @@
-# Golden Hour Ride
+<img src="assets/logo.svg" alt="Ride On. Your ride. Your world. Free virtual cycling. No subscription. Just ride." width="768">
 
-A proof-of-concept indoor cycling ride that runs in the browser (Three.js, one `index.html`).
+# RideOn!
 
-Live: https://golden-hour-ride.space.fast/ · Leckhampton loop: https://golden-hour-ride.space.fast/?course=leckhampton · The Four Seasons: https://golden-hour-ride.space.fast/?season=autumn · Atlantic Coast: https://golden-hour-ride.space.fast/?theme=coast
+An indoor cycling ride that runs in the browser (Three.js, one `index.html`).
+
+RideOn! is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu. The original is live at https://golden-hour-ride.space.fast/.
 
 ## What's in it
 
@@ -42,13 +44,14 @@ Then open http://localhost:8791/.
 ## Layout
 
 - `index.html` – the whole ride.
-- `assets/` – textures, course data, and the sounds in `assets/sound/`. `textures.js` is an embedded copy of the textures, used only when the page is opened straight from disk.
+- `assets/` – the logo, textures, course data, and the sounds in `assets/sound/`. `textures.js` is an embedded copy of the textures, used only when the page is opened straight from disk.
 - `tools/` – scripts that build the Leckhampton course data.
 - `remote/` – the phone gear shifter: the phone page, the laptop script and a small relay on Spacefast's Zero runtime. See `remote/README.md`.
 - `deploy.sh` – builds the published site from the ride plus `remote/`, and publishes it to Spacefast.
 
 ## Credits
 
+- The original ride, Golden Hour Ride: Jamie Marsland (MIT).
 - Textures: Poly Haven (CC0).
 - Terrain: Environment Agency LiDAR Composite DTM, Open Government Licence v3.0.
 - Roads, woodland and field boundaries: © OpenStreetMap contributors, ODbL.

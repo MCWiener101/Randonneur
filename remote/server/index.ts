@@ -8,10 +8,10 @@ const CODE = /^[a-z0-9]{6,12}$/, ACTION = /^(gear[+-]|weather(:[a-z]{3,12})?|pac
 // where Strava sends the rider back to: the sign-in page at the address the ride was opened at, which the ride tells us.
 // (Strava itself only ever sends people to the one domain the app is registered with, so a made-up address gets nowhere.)
 const stravaBack = (ctx: any, host: string) =>
-  "https://" + (/^[a-z0-9.-]{4,100}$/.test(host) ? host : (ctx.env.SPACEFAST_SPACE_SLUG || "golden-hour-ride") + ".space.fast") + "/strava.html";
+  "https://" + (/^[a-z0-9.-]{4,100}$/.test(host) ? host : (ctx.env.SPACEFAST_SPACE_SLUG || "rideon") + ".space.fast") + "/strava.html";
 
 export default capsule({
-  name: "golden-hour-ride",
+  name: "rideon",
   schema: {
     taps: table({ code: string(), action: string(), at: string() }).index("by_code", ["code"]),
     files: table({ code: string(), part: string(), name: string(), data: string(), at: string() }).index("by_code", ["code"]),

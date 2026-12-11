@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Golden Hour Ride</title>
+<title>RideOn! Your Ride. Your World.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2c31'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='-apple-system,Segoe UI,Roboto,Arial,sans-serif' font-size='15' font-weight='700' fill='%23eec878'%3ERO%3C/text%3E%3C/svg%3E">
+<script>
+// This ride was once called Golden Hour Ride. What a browser kept under that name (rides, ghost, best laps, devices, keys) moves to the new one.
+try { for (const k of Object.keys(localStorage)) if (k.startsWith('golden-hour-ride-')) {
+  const n = 'rideon-' + k.slice(17); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } catch (e) {}
+</script>
 <style>
   html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; }
   body { font: 500 14px/1.2 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; }
@@ -17,6 +23,10 @@
   #loading > div { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 24px; text-align: center; }
   #loading q.long { font-size: clamp(19px, 2.5vw, 30px); max-width: 26em; }
   #loading q { font: italic 400 clamp(24px, 3.6vw, 44px)/1.25 Georgia, "Times New Roman", serif; letter-spacing: 0; text-transform: none; color: #f1e6d2; max-width: 20em; quotes: "\201C" "\201D"; }
+  /* the logo, as words: gold on the loading screen and in Help */
+  .brand b { display: block; font-size: 22px; font-weight: 600; letter-spacing: .01em; color: #eec878; } .brand span { display: block; margin-top: 5px; font-size: 14px; font-weight: 500; color: #fff; }
+  #loading .brand { position: absolute; top: max(34px, 6vh); left: 0; right: 0; text-align: center; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
+  #help .brand { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #55615b; }
   #loading cite { font-style: normal; font-size: 11px; letter-spacing: .2em; color: #cdb99a; }
   #loading small { font-size: 10px; letter-spacing: .18em; opacity: .55; margin-top: 26px; animation: loadpulse 2.6s ease-in-out infinite; }
   /* a hairline that fills while the quote is up, so it is plain the ride is on its way */
@@ -122,7 +132,7 @@
     border-radius: 14px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px); font-size: 13px; line-height: 1.5; color: #fff; }
   #help[hidden] { display: none; }
   #help h3 { margin: 14px 0 4px; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-  #help h3:first-child { margin-top: 0; }
+  #help h3:first-child, #help .brand + h3 { margin-top: 0; }
   #help p { margin: 0 0 4px; }
   #help dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
   #help dt { opacity: .7; white-space: nowrap; } #help dd { margin: 0; }
@@ -288,6 +298,7 @@
 <div id="streambar" hidden><b id="sb-a"></b><span id="sb-b"></span></div>
 <div id="lapsay" aria-live="polite"><small id="lapsay-a"></small><b id="lapsay-b"></b></div>
 <div id="help" hidden role="dialog" aria-label="Help">
+  <div class="brand"><b>RIDE ON</b><span>Your ride. Your world.</span></div>
   <h3>Riding</h3>
   <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. The ride waits until the trainer is there, and pauses if it drops out. To look round without one, choose <b>Ride without a trainer</b> and set your power in the menu; such a ride is not recorded, logged or kept as your best. A Bluetooth heart rate monitor connects from the same place.</p>
   <h3>Say it</h3>
@@ -347,7 +358,7 @@
   </form>
 </div>
 <div id="credit"></div>
-<div id="loading"><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
+<div id="loading"><header class="brand"><b>RIDE ON</b><span>Your ride. Your world.</span></header><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
 <script>
 // Say what is being built from the first moment, before the ride's own code has loaded: each course has its own line.
 (function () { var q = new URLSearchParams(location.search), t = q.get('theme'), m = q.get('course') === 'leckhampton' ? 'Building Leckhampton Hill…' : t === 'coast' ? 'Building the headland…' : t === 'port' ? 'Opening the gate…' : t === 'christmas' ? 'Building the valley under snow…' : t === 'alpine' ? 'Building the pass…' : t === 'cotswolds' ? 'Building the lane…' : q.get('season') !== null ? 'Building the lane…' : 'Building the valley…'; document.getElementById('loadmsg').textContent = m; })();
@@ -369,9 +380,9 @@
     ['Let me tell you what I think of bicycling. I think it has done more to emancipate women than anything else in the world.', 'Susan B. Anthony, 1896']
   ];
   let i = parseInt(new URLSearchParams(location.search).get('quote'), 10), last = -1;
-  try { last = +localStorage.getItem('golden-hour-ride-quote'); } catch (e) {}
+  try { last = +localStorage.getItem('rideon-quote'); } catch (e) {}
   if (!(i >= 1 && i <= Q.length)) { do { i = 1 + Math.floor(Math.random() * Q.length); } while (i === last); }
-  try { localStorage.setItem('golden-hour-ride-quote', i); } catch (e) {}
+  try { localStorage.setItem('rideon-quote', i); } catch (e) {}
   const [text, by] = Q[i - 1], q = document.getElementById('quote');
   q.textContent = text; document.getElementById('quoteby').textContent = by; if (text.length > 80) q.className = 'long';
   window.quoteUntil = performance.now() + 2600 + text.split(' ').length * 190;      // about four seconds for a short line, eight for the longest
@@ -3380,7 +3391,7 @@ const START = real ? 850 : 0;          // Leckhampton: begin on the lane about 1
 const st = { s: START, v: 6, power: 220, target: 220, dist: 0, trainer: false, stopped: false, time: 0, work: 0, climb: 0, track: [], sampled: -1 };
 // Without a trainer the ride waits (held) rather than making up the watts. free: the rider chose to look round without one, at a power they set.
 // Only what a trainer measured is recorded, so a ride file never holds made-up watts. ?demo in the address starts free, for filming.
-const FREE_KEY = 'golden-hour-ride-free';               // kept for the tab, so it lasts through a change of course
+const FREE_KEY = 'rideon-free';               // kept for the tab, so it lasts through a change of course
 st.free = new URLSearchParams(location.search).has('demo') || SCENERY !== null || (() => { try { return sessionStorage.getItem(FREE_KEY) === '1'; } catch { return false; } })();
 st.held = !st.free; if (st.held) st.v = st.power = 0;
 const halted = () => st.stopped || st.held;              // either way nothing moves and nothing counts
@@ -3466,11 +3477,11 @@ const rideFile = () => {
 <Lap StartTime="${iso(t0)}"><TotalTimeSeconds>${Math.round(st.time)}</TotalTimeSeconds><DistanceMeters>${st.dist.toFixed(1)}</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>
 <Track>
 ${body}
-</Track></Lap><Notes>Golden Hour Ride, ${st.place}</Notes></Activity></Activities>
+</Track></Lap><Notes>RideOn! ${st.place}</Notes></Activity></Activities>
 </TrainingCenterDatabase>`;
 };
 st.rideFile = rideFile;                                    // for testing
-const rideFileName = () => { const d = new Date(st.track[0][0]), two = n => String(n).padStart(2, '0'); return `golden-hour-ride-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.tcx`; };
+const rideFileName = () => { const d = new Date(st.track[0][0]), two = n => String(n).padStart(2, '0'); return `rideon-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.tcx`; };
 st.rideFile = () => st.track.length < 2 ? null : { name: rideFileName(), text: rideFile() };   // for the phone remote, which can fetch the file
 st.place = real ? 'Leckhampton Hill' : YEARLANE ? 'The Four Seasons' : COAST ? 'Atlantic Coast' : PORT ? 'Night Shift' : XMAS ? 'Alps at Christmas' : 'Alps';
 $('tcx').addEventListener('click', () => {
@@ -3482,7 +3493,7 @@ $('tcx').addEventListener('click', () => {
 });
 // Send to Strava. The first time, a small window opens for Strava's sign-in; the key it gives stays in this browser.
 // The ride file then goes from this browser straight to Strava. The button only shows where the site has Strava set up.
-const STRAVA_KEY = 'golden-hour-ride-strava', STRAVA_API = 'https://www.strava.com/api/v3';
+const STRAVA_KEY = 'rideon-strava', STRAVA_API = 'https://www.strava.com/api/v3';
 const strava = { ready: false, busy: false, sent: 0 };
 const stravaKeys = () => { try { return JSON.parse(localStorage.getItem(STRAVA_KEY)) || null; } catch { return null; } };
 const stravaSay = (text, link, forget) => {
@@ -3527,8 +3538,8 @@ const sendToStrava = async () => {
       const form = new FormData();
       form.append('file', new Blob([rideFile()], { type: 'application/vnd.garmin.tcx+xml' }), rideFileName());
       form.append('data_type', 'tcx'); form.append('trainer', '1'); form.append('external_id', rideFileName());
-      form.append('name', 'Golden Hour Ride: ' + st.place);
-      form.append('description', 'Ridden indoors on Golden Hour Ride. ' + location.origin);
+      form.append('name', 'RideOn! ' + st.place);
+      form.append('description', 'Ridden indoors on RideOn! ' + location.origin);
       return fetch(STRAVA_API + '/uploads', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: form });
     };
     let r = await post();
@@ -3557,7 +3568,7 @@ $('strava').addEventListener('click', sendToStrava);
 st.strava = strava;                                        // for testing
 // Send to intervals.icu. It lets a browser upload directly, with the rider's own API key, so this needs no server of ours and works when the ride is run locally too.
 // The key is asked for once, kept in this browser only after intervals.icu has taken it, and sent nowhere else.
-const ICU_KEY = 'golden-hour-ride-intervals', ICU_API = 'https://intervals.icu/api/v1';
+const ICU_KEY = 'rideon-intervals', ICU_API = 'https://intervals.icu/api/v1';
 const icu = { busy: false, sent: false, ride: 0 };        // ride goes up with each Keep riding or New ride, so an answer that comes after one is not shown on the next stop
 const icuKey = () => { try { return localStorage.getItem(ICU_KEY) || ''; } catch { return ''; } };
 const icuForget = () => { try { localStorage.removeItem(ICU_KEY); } catch {} };
@@ -3575,7 +3586,7 @@ const sendToIcu = async key => {
   icu.busy = true; icuAsk(false); icuShow(); icuSay('Sending to intervals.icu…');
   try {
     const form = new FormData(), name = rideFileName(); form.append('file', new Blob([rideFile()], { type: 'application/vnd.garmin.tcx+xml' }), name);
-    const about = new URLSearchParams({ name: 'Golden Hour Ride: ' + st.place, description: 'Ridden indoors on Golden Hour Ride.', device_name: 'Golden Hour Ride', external_id: name });
+    const about = new URLSearchParams({ name: 'RideOn! ' + st.place, description: 'Ridden indoors on RideOn!', device_name: 'RideOn!', external_id: name });
     let r; try { r = await fetch(ICU_API + '/athlete/0/activities?' + about, { method: 'POST', headers, body: form }); }      // athlete 0 is whoever the key belongs to
     catch { throw new Error('Could not reach intervals.icu. Check your connection and try again.'); }
     const j = await r.json().catch(() => null);
@@ -3731,7 +3742,7 @@ const OP_CONTROL = 0x00, OP_SIM = 0x11, OP_REPLY = 0x80, OP_OK = 0x01;
 const bike = { dev: null, known: null, point: null, write: null, busy: false, sent: 0, at: 0, fails: 0, timer: 0, tries: 0, cad: 0, cadAt: 0, cadSrc: '' };
 // How much of the road's gradient the trainer is asked to feel. Half by default, like most indoor games,
 // so a 10 % climb pedals like 5 %; descents count half again. ?hills=100 gives the full gradient, ?hills=0 none.
-const HILLS_KEY = 'golden-hour-ride-hills';         // kept in this browser; ?hills= sets it for one visit
+const HILLS_KEY = 'rideon-hills';         // kept in this browser; ?hills= sets it for one visit
 let HILLS = (() => {
   const q = new URLSearchParams(location.search).get('hills');
   let n = 50; try { const k = localStorage.getItem(HILLS_KEY); if (k !== null && isFinite(+k)) n = +k; } catch {}
@@ -3761,7 +3772,7 @@ const setGear = n => {
   return 'Gear ' + GEAR;
 };
 // Cadence on screen: off unless switched on in Settings, and kept in this browser
-const CAD_KEY = 'golden-hour-ride-cadence';
+const CAD_KEY = 'rideon-cadence';
 let cadOn = (() => { try { return localStorage.getItem(CAD_KEY) === '1'; } catch { return false; } })();
 const setCad = on => {
   cadOn = !!on; $('cadsw').setAttribute('aria-checked', cadOn);
@@ -3770,10 +3781,10 @@ const setCad = on => {
 $('cadsw').addEventListener('click', () => setCad(!cadOn));
 setCad(cadOn);
 st.setCad = setCad;                                 // for testing
-const TRAINER_KEY = 'golden-hour-ride-trainer';     // the last trainer used: { id, name }, kept in this browser
+const TRAINER_KEY = 'rideon-trainer';     // the last trainer used: { id, name }, kept in this browser
 const lastTrainer = () => { try { return JSON.parse(localStorage.getItem(TRAINER_KEY)) || null; } catch { return null; } };
 // Heart rate monitor. The ones used here are remembered in this browser, newest first: { id, name }
-const HEART_KEY = 'golden-hour-ride-heart';
+const HEART_KEY = 'rideon-heart';
 const heart = { dev: null, known: null, bpm: 0, at: -Infinity, rejoining: false, busyJoin: false, joins: new Map() };     // at: when the last reading came; -Infinity for none yet (0 would look recent just after the page loads)
 const hearts = () => { try { const a = JSON.parse(localStorage.getItem(HEART_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
 const heartNow = () => heart.dev && performance.now() - heart.at < 4000 ? heart.bpm : null;   // null when nothing has come for four seconds
@@ -3988,7 +3999,7 @@ setHills(HILLS * 100);
 // Choosing another course reloads the page, and a reload drops the trainer. So as the page goes, note that a trainer was
 // connected; and as the next page arrives, go straight back to it, with no click where the browser allows that. Where it
 // does not, Connect bike opens with one Reconnect button to press.
-const REJOIN_KEY = 'golden-hour-ride-rejoin';
+const REJOIN_KEY = 'rideon-rejoin';
 addEventListener('pagehide', () => { try { if (bike.dev) sessionStorage.setItem(REJOIN_KEY, Date.now()); } catch {} });
 (async () => {
   let t = 0; try { t = +sessionStorage.getItem(REJOIN_KEY); sessionStorage.removeItem(REJOIN_KEY); } catch {}
@@ -4092,7 +4103,7 @@ $('hrbt').addEventListener('click', async () => {
 heartLabel();
 st.useHeart = useHeart; st.heart = heart;                  // for testing without a monitor
 // and back to it after a change of course, as with the trainer
-const HEART_REJOIN = 'golden-hour-ride-heart-rejoin';
+const HEART_REJOIN = 'rideon-heart-rejoin';
 addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem(HEART_REJOIN, Date.now()); } catch {} });
 (async () => {
   let t = 0; try { t = +sessionStorage.getItem(HEART_REJOIN); sessionStorage.removeItem(HEART_REJOIN); } catch {}
@@ -4237,7 +4248,7 @@ addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem
       try {                                              // tell the controller who we are and which buttons we use
         const txt = t => [t.length, ...new TextEncoder().encode(t)], ids = Object.keys(ACT).map(Number);
         const info = await svc.getCharacteristic(APPINFO);
-        await info.writeValueWithoutResponse(new Uint8Array([0x04, 0x01, ...txt('golden-hour-ride'), ...txt('1.0'), ids.length, ...ids]));
+        await info.writeValueWithoutResponse(new Uint8Array([0x04, 0x01, ...txt('rideon'), ...txt('1.0'), ids.length, ...ids]));
       } catch {}
       label('Controller: ready');
     } catch (err) {
@@ -4255,7 +4266,7 @@ addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem
 
 /* ---------- ride log: distance ridden, kept in this browser (localStorage) ---------- */
 {
-  const KEY = 'golden-hour-ride-log', MIN = 100;         // rides under 100 m are not kept
+  const KEY = 'rideon-log', MIN = 100;         // rides under 100 m are not kept
   const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
   const ride = { t: new Date().toISOString(), c: RIDE_ID, m: 0, s: 0 };
   let last = performance.now(), ok = true;
@@ -4503,7 +4514,7 @@ function stepXmas(dt) {
    and thins out in the rain. The Christmas ride keeps its own sounds, made in the browser; the switch covers those too.
    Music is one slow piece per season. It never restarts with a jump: each time round, the last six seconds fade out
    while the first six fade in over them, and the next time round is always queued before the present one ends. */
-const SND_KEY = 'golden-hour-ride-sound', MUSIC_X = 6;
+const SND_KEY = 'rideon-sound', MUSIC_X = 6;
 const snd = { world: true, music: false, wv: 0.6, mv: 0.5, bufs: {}, emit: null, mus: { next: 0, last: -1, live: [] }, spose: mkPose() };
 try { const k = JSON.parse(localStorage.getItem(SND_KEY)); if (k) for (const f of ['world', 'music', 'wv', 'mv']) if (typeof k[f] === typeof snd[f]) snd[f] = k[f]; } catch {}
 const sndBuf = name => snd.bufs[name] ||= fetch(`assets/sound/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => audio.ac.decodeAudioData(b)).catch(() => null);
@@ -4677,7 +4688,7 @@ function stepPacer(dt) {
    the ride was faster on average than the ghost kept for this course, it becomes the new ghost (kept in this browser).
    Turned on, the ghost sets off beside you and replays that ride second by second. Like the pacer it is kept as a gap,
    so skipping along the course carries it with you, and it waits while you are stopped. */
-const GHOST_KEY = 'golden-hour-ride-ghost-' + RIDE_ID, GHOST_MIN = 300, GHOST_MAX = 10800;   // five minutes at least, three hours at most
+const GHOST_KEY = 'rideon-ghost-' + RIDE_ID, GHOST_MIN = 300, GHOST_MAX = 10800;   // five minutes at least, three hours at most
 const ghost = { on: false, rec: null, t0: 0, d0: 0, gap: 0, secs: 0, done: false, crank: 0, pose: mkPose(), rig: new THREE.Group(), legs: [] };
 buildRider(ghost, true);
 const trace = [];                                        // this ride: metres ridden at second 0, 1, 2, ...
@@ -4751,7 +4762,7 @@ let lean = 0, phase = 0, grade = 0, huT = 0, first = true;
    are riders at a fixed power, whose lap the game works out by riding the course itself with the same sums it uses for
    you; My best is your own best lap. It is deliberately quiet: one line of text at each quarter, gold when you are ahead,
    plain when you are behind, never red, and past a minute behind it stops counting. A lap with a skip in it does not count. */
-const LAP_KEY = 'golden-hour-ride-lap-' + RIDE_ID, LAP_SET = 'golden-hour-ride-laptarget', LSTEP = 25, LN = Math.ceil(LEN / LSTEP);
+const LAP_KEY = 'rideon-lap-' + RIDE_ID, LAP_SET = 'rideon-laptarget', LSTEP = 25, LN = Math.ceil(LEN / LSTEP);
 const LEVELS = { easy: ['Easy', 130], steady: ['Steady', 170], strong: ['Strong', 240] };   // on the Alps lap: about 11:00, 8:40 and 7:00
 const lap = { live: true, n: 1, t: 0, p: 0, splits: [0], done: [], target: 'off', said: 0, sayT: 0, tables: {} }, lpose = mkPose();
 let bestLap = (() => { try { const b = JSON.parse(localStorage.getItem(LAP_KEY)); return b && Array.isArray(b.s) && b.s.length === LN + 1 ? b : null; } catch { return null; } })();
@@ -4924,7 +4935,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
 /* ---------- streaming view ----------
    Switched on in Settings, or by ending the address with ?stream (or ?stream=Your+name). Kept in this browser. */
 {
-  const KEY = 'golden-hour-ride-stream', sv = { on: false, name: '' };
+  const KEY = 'rideon-stream', sv = { on: false, name: '' };
   try { Object.assign(sv, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
   if (QS.has('stream')) { sv.on = true; if (QS.get('stream')) sv.name = QS.get('stream').slice(0, 24); }
   const apply = () => {
@@ -4950,7 +4961,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
    Someone here for the first time is told nothing: every course is new to them. Christmas is announced each year from
    1 December to 6 January. (?today=2026-12-02 pretends it is that day, for testing.) */
 {
-  const KEY = 'golden-hour-ride-courses', now = new Date(QS.get('today') || Date.now()), yr = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+  const KEY = 'rideon-courses', now = new Date(QS.get('today') || Date.now()), yr = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
   const xmasOn = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
   const NEW = [
     { id: 'coast', p: 'coast', name: 'Atlantic Coast', text: 'A clifftop road at dusk with a storm coming in off the sea.', go: '?theme=coast', here: COAST },
@@ -4958,7 +4969,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
     ...(xmasOn ? [{ id: 'christmas-' + yr, p: null, name: 'Alps at Christmas', text: 'The valley under snow at dusk, with lights in the trees and a star over the mountains.', go: '?theme=christmas', here: XMAS }] : [])
   ];
   let seen = {}, fresh = false;
-  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; fresh = !localStorage.getItem('golden-hour-ride-welcomed'); } catch {}
+  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; fresh = !localStorage.getItem('rideon-welcomed'); } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch {} };
   for (const c of NEW) if (c.here || fresh) seen[c.id] = 'done';
   save();
@@ -4978,7 +4989,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
   }
   st.newCourses = () => seen;
 }
-try { if (SCENERY === null && !localStorage.getItem('golden-hour-ride-welcomed')) { localStorage.setItem('golden-hour-ride-welcomed', '1'); setDevices(true); } } catch {}
+try { if (SCENERY === null && !localStorage.getItem('rideon-welcomed')) { localStorage.setItem('rideon-welcomed', '1'); setDevices(true); } } catch {}
 let scene_t = 0, scene_i = 0;
 // The alpine film: weather that follows the road, lap by lap. Sun; cloud and rain in the valley; then on the third lap it turns cold,
 // starts to snow halfway round and settles; and at last the sun comes out on the fresh snow. [lap it starts at, weather]
