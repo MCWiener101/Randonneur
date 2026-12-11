@@ -18,10 +18,10 @@ cd "$(dirname "$0")"
 command -v sf >/dev/null || { echo 'The Spacefast command is missing. Run: npm install -g spacefast   then: sf login' >&2; exit 1; }
 # A name is only for the first publish. Without this check, a dist/ that has lost its link would quietly make a second site.
 NEW=''
-if [ ! -f dist/.spacefast/space.json ]; then
+if [ ! -f dist/.spacefast/space.json ] && ! grep -qs spc_ dist/.spacefast/state.json; then      # state.json: made, but its first build did not finish
   case "${SPACE:-}" in ''|*[!a-z0-9-]*|*--*) echo 'Not linked to a site yet. Choose a name (small letters, digits, single hyphens):  SPACE=some-name ACCESS=public ./deploy.sh "First ride"' >&2; exit 1;; esac
   case "${ACCESS:=private}" in private|public) ;; *) echo 'ACCESS is either private or public.' >&2; exit 1;; esac
-  NEW="--slug $SPACE --access $ACCESS"
+  NEW="--slug $SPACE --name Randonneur --access $ACCESS --non-interactive"      # in a terminal, sf would ask for an existing site instead of making this one
 elif [ -n "${SPACE:-}${ACCESS:-}" ]; then
   echo 'Already linked to a site, so SPACE and ACCESS no longer apply. Publish with:  ./deploy.sh "message"   Change who may open it with:  sf share' >&2; exit 1
 fi
