@@ -192,7 +192,7 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
-  <div id="h-power"><b id="h-pw">220</b><span id="h-pwl">avg watts</span><span id="h-pwn" hidden></span></div>
+  <div id="h-power"><b id="h-pw">220</b><span id="h-pwl">watts</span><span id="h-pwn" hidden></span></div>
   <div id="h-cad" hidden><b id="h-ca">—</b><span>rpm</span></div>
   <div id="h-hr" hidden><b id="h-bpm">—</b><span>bpm</span></div>
   <div><b id="h-sp">0:00</b><span>time</span></div>
@@ -4985,8 +4985,8 @@ function tick() {
   if (huT <= 0) {
     huT = 0.25;
     drawHeadUnit(st.v * 3.6, st.power);
-    // down here is the ride so far: average watts and time ridden. Right now (speed, watts) is on the bike computer.
-    $('h-pw').textContent = (st.time > 3 ? st.work / st.time : st.power).toFixed(0);
+    // watts right now, the same number as on the bike computer; the average is on the stop screen
+    $('h-pw').textContent = st.power.toFixed(0);
     $('h-sp').textContent = clockTime(st.time);
     $('h-gr').textContent = (grade >= 0 ? '+' : '') + grade.toFixed(1);
     $('h-di').textContent = (st.dist / 1000).toFixed(2);
