@@ -1,10 +1,10 @@
-<img src="assets/logo.svg" alt="Ride On. Your ride. Your world. Free virtual cycling. No subscription. Just ride." width="768">
+<img src="assets/logo.svg" alt="Randonneur. Ride your own Adventure! Free virtual cycling. No subscription. Just ride." width="768">
 
-# RideOn!
+# Randonneur
 
 An indoor cycling ride that runs in the browser (Three.js, one `index.html`).
 
-RideOn! is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu. The original is live at https://golden-hour-ride.space.fast/.
+Randonneur is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu. The original is live at https://golden-hour-ride.space.fast/.
 
 ## What's in it
 

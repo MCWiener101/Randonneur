@@ -6,7 +6,7 @@
   const FAST_MS = 110, IDLE_MS = 600;
   let inflight = 0;
   // The pairing code lasts as long as the tab, not the page: choosing another course reloads the page, and the phone should carry on working.
-  const KEEP = 'rideon-remote';
+  const KEEP = 'randonneur-remote';
   let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
   if (!kept || !/^[a-z0-9]{8}$/.test(kept.code)) kept = null;
   const code = kept ? kept.code : Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
