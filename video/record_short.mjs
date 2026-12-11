@@ -22,7 +22,7 @@ async function clip(name, secs, query, setup) {
   try { fs.unlinkSync(OUT + PRE + name + '.webm'); } catch (e) {}
   const ctx = await b.newContext({ viewport: WIDE ? { width: 1920, height: 1080 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(g => {
-    try { localStorage.setItem('golden-hour-ride-welcomed', '1'); localStorage.setItem('golden-hour-ride-ghost-valley', g); } catch (e) {}
+    try { localStorage.setItem('randonneur-welcomed', '1'); localStorage.setItem('randonneur-ghost-valley', g); } catch (e) {}
     // Everything the ride sends to the speakers is also sent to a recording stream.
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (dest, ...rest) {
@@ -34,7 +34,7 @@ async function clip(name, secs, query, setup) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log(name, 'page error', e.message));
   await p.exposeFunction('saveChunk', (b64) => { fs.appendFileSync(OUT + PRE + name + '.webm', Buffer.from(b64, 'base64')); });
-  await p.goto('http://localhost:8793/' + query);
+  await p.goto('http://localhost:8793/' + query + (query ? '&' : '?') + 'demo');      // demo: ride without a trainer
   await p.waitForFunction(() => window.ride && window.ride.built, null, { timeout: 120000 });
   await p.keyboard.press('h');                              // hide the info; a key press also starts the sound
   await p.waitForFunction(() => window.ride.audio().audio, null, { timeout: 10000 });

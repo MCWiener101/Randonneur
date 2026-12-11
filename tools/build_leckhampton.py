@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 CACHE = sys.argv[1] if len(sys.argv) > 1 else 'tools/.cache'
 os.makedirs(CACHE, exist_ok=True)
-UA = {'User-Agent': 'golden-hour-ride-poc'}
+UA = {'User-Agent': 'randonneur-poc'}
 WAYPOINTS = [[51.8826, -2.0790], [51.8595, -2.0823], [51.8592, -2.0613], [51.8527, -2.0477], [51.8749, -2.0524], [51.8818, -2.0555], [51.8826, -2.0790]]
 WCS = 'https://environment.data.gov.uk/geoservices/datasets/13787b9a-26a4-4775-8523-806d13af58fc/wcs'
 COV = '13787b9a-26a4-4775-8523-806d13af58fc__Lidar_Composite_Elevation_DTM_1m'

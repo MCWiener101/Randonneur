@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Golden Hour Ride</title>
+<title>Randonneur - Ride your own Adventure!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2c31'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='-apple-system,Segoe UI,Roboto,Arial,sans-serif' font-size='20' font-weight='700' fill='%23eec878'%3ER%3C/text%3E%3C/svg%3E">
+<script>
+// This ride was once called Golden Hour Ride, and for a moment RideOn. What a browser kept under those names (rides, ghost, best laps, devices, keys) moves to the new one.
+try { for (const old of ['rideon-', 'golden-hour-ride-']) for (const k of Object.keys(localStorage)) if (k.startsWith(old)) {
+  const n = 'randonneur-' + k.slice(old.length); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } catch (e) {}
+</script>
 <style>
   html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; }
   body { font: 500 14px/1.2 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; }
@@ -17,6 +23,10 @@
   #loading > div { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 24px; text-align: center; }
   #loading q.long { font-size: clamp(19px, 2.5vw, 30px); max-width: 26em; }
   #loading q { font: italic 400 clamp(24px, 3.6vw, 44px)/1.25 Georgia, "Times New Roman", serif; letter-spacing: 0; text-transform: none; color: #f1e6d2; max-width: 20em; quotes: "\201C" "\201D"; }
+  /* the logo, as words: gold on the loading screen and in Help */
+  .brand b { display: block; font-size: 22px; font-weight: 600; letter-spacing: .01em; color: #eec878; } .brand span { display: block; margin-top: 5px; font-size: 14px; font-weight: 500; color: #fff; }
+  #loading .brand { position: absolute; top: max(34px, 6vh); left: 0; right: 0; text-align: center; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
+  #help .brand { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #55615b; }
   #loading cite { font-style: normal; font-size: 11px; letter-spacing: .2em; color: #cdb99a; }
   #loading small { font-size: 10px; letter-spacing: .18em; opacity: .55; margin-top: 26px; animation: loadpulse 2.6s ease-in-out infinite; }
   /* a hairline that fills while the quote is up, so it is plain the ride is on its way */
@@ -122,7 +132,7 @@
     border-radius: 14px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px); font-size: 13px; line-height: 1.5; color: #fff; }
   #help[hidden] { display: none; }
   #help h3 { margin: 14px 0 4px; font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-  #help h3:first-child { margin-top: 0; }
+  #help h3:first-child, #help .brand + h3 { margin-top: 0; }
   #help p { margin: 0 0 4px; }
   #help dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
   #help dt { opacity: .7; white-space: nowrap; } #help dd { margin: 0; }
@@ -141,23 +151,39 @@
   #done #d-laps { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; font-variant-numeric: tabular-nums; }
   #done #d-ghost { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #cfe4ff; font-size: 14px; }
   #done #d-pacer { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #ffcf8f; font-size: 14px; }
-  #done { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
+  /* no trainer: the ride waits, and says what for */
+  #wait { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
+    border-radius: 18px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; text-align: center; }
+  #wait[hidden], body.clean #wait, body:has(#loading) #wait { display: none; }
+  @media (max-width: 1040px) { body:has(:is(#devices, #menu, #help, #log):not([hidden])) #wait { display: none; } }      /* no room for both beside each other */
+  #wait b { display: block; font-size: 20px; font-weight: 300; } #wait span { display: block; margin: 6px 0 16px; font-size: 13px; line-height: 1.45; opacity: .82; }
+  #wait div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #wait button { font: inherit; font-size: 12px; letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+  #wait button:hover { background: rgba(255,255,255,.25); } #wait button[hidden] { display: none; }
+  #wait #wait-go { background: #ffcf8f; border-color: #ffcf8f; color: #1a1408; font-weight: 600; }
+  #done #d-nofile { margin-top: 14px; font-size: 13px; opacity: .8; }
+  #done { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); max-height: 90vh; overflow-y: auto; width: min(360px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
     border-radius: 18px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; text-align: center; }
   #done[hidden] { display: none; }
   #done h3 { margin: 0 0 16px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
   #done .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+  #done #d-heart { grid-column: 1 / -1; }      /* a fifth number, centred on a row of its own */
   #done .stats b { display: block; font-size: 28px; font-weight: 300; }
   #done .stats span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-  #done .acts { display: flex; justify-content: center; gap: 8px; }
+  #done .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   #done button { font: inherit; font-size: 12px; letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
   #done button:hover { background: rgba(255,255,255,.25); }
   #done #resume { background: rgba(255,255,255,.3); border-color: #fff; }
   #done #strava { background: #fc4c02; border-color: #fc4c02; }
   #done #strava:hover { background: #ff6a2b; }
   #done #strava:disabled { opacity: .6; cursor: default; }
-  #done #d-strava { margin-top: 12px; font-size: 13px; opacity: .9; }
-  #done #d-strava a { color: #ffb38f; }
-  #done #d-strava button { margin-left: 8px; padding: 3px 10px; font-size: 11px; }
+  #done :is(#d-strava, #d-icu) { margin-top: 12px; font-size: 13px; opacity: .9; }
+  #done :is(#d-strava, #d-icu, #icu-key) a { color: #ffb38f; }
+  #done :is(#d-strava, #d-icu) button { margin-left: 8px; padding: 3px 10px; font-size: 11px; }
+  #done #icu:disabled { opacity: .6; cursor: default; }
+  #done #icu-key { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); font-size: 13px; line-height: 1.45; } #done #icu-key[hidden] { display: none; }
+  #done #icu-key label { display: block; }
+  #done #icu-key input { width: 100%; box-sizing: border-box; margin: 10px 0; font: inherit; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 8px 14px; }
   #log { position: fixed; top: 62px; right: 18px; width: 270px; max-height: 70vh; overflow: auto; padding: 14px 16px; border-radius: 14px;
     background: rgba(20,16,12,.72); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px); font-size: 13px; color: #fff; }
   #log h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
@@ -191,7 +217,9 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
-  <div id="h-power"><b id="h-pw">220</b><span id="h-pwl">avg watts</span><span id="h-pwn" hidden></span></div>
+  <div id="h-power"><b id="h-pw">220</b><span id="h-pwl">watts</span><span id="h-pwn" hidden></span></div>
+  <div id="h-cad" hidden><b id="h-ca">—</b><span>rpm</span></div>
+  <div id="h-hr" hidden><b id="h-bpm">—</b><span>bpm</span></div>
   <div><b id="h-sp">0:00</b><span>time</span></div>
   <div><b id="h-gr">0.0</b><span>gradient %</span></div>
   <div><b id="h-di">0.00</b><span>km</span></div>
@@ -204,7 +232,7 @@
 </div>
 <div id="newcourse" hidden role="status"><small>New course</small><b id="nc-name"></b><span id="nc-text"></span><div><button id="nc-go">Ride it</button><button id="nc-later">Later</button></div></div>
 <div id="ctl">
-  <button id="devbtn" aria-expanded="false" title="Connect your bike, and turn on voice control"><span class="dd" id="dd-trainer"></span><span class="dd" id="dd-voice"></span><span id="devlabel">Connect bike</span></button>
+  <button id="devbtn" aria-expanded="false" title="Connect your bike and heart rate monitor, and turn on voice control"><span class="dd" id="dd-trainer"></span><span class="dd" id="dd-heart"></span><span class="dd" id="dd-voice"></span><span id="devlabel">Connect bike</span></button>
   <button id="menubtn" aria-label="Settings" aria-expanded="false" title="Settings: weather, gears, hills, pacer, sound and more (M key)"><!-- cog icon from Feather, MIT licence --><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div>
 <div id="menu" hidden>
@@ -250,6 +278,7 @@
         <button class="row" id="logbtn" title="Distance you have ridden, kept in this browser"><span class="k">Ride log</span></button>
         <button class="row" id="obc" title="Connect Zwift Ride handlebars directly, or another controller through the BikeControl app. Shift: gears on a trainer, power without. Left and right: skip. Select and back: change the weather."><span class="k" id="obck">Connect controller</span></button>
         <button class="row" id="clean" title="Hide everything on screen (or say “hide”). Press H, click, or say “show” to bring it back"><span class="k">Hide everything</span><span class="v"><kbd>H</kbd></span></button>
+        <div class="row" title="Shows how fast you are pedalling, in revolutions a minute, with the numbers at the bottom left. It needs a trainer that sends cadence; until one does, it shows a dash."><span class="k">Cadence on screen</span><button class="switch" id="cadsw" role="switch" aria-checked="false" aria-label="Cadence on screen"></button></div>
         <div class="row" title="For putting your ride on YouTube or Twitch with streaming software such as OBS. Gathers the numbers into one strip, leaves the bottom right clear for your camera, and hides the buttons while you ride."><span class="k">Streaming view</span><button class="switch" id="stream" role="switch" aria-checked="false" aria-label="Streaming view"></button></div>
         <div class="row" id="snrow" hidden><span class="k">Name</span><input id="sname" type="text" maxlength="24" placeholder="Shown to viewers" aria-label="Your name, shown to viewers"></div>
       </div>
@@ -260,6 +289,7 @@
 <div id="log" hidden></div>
 <div id="devices" hidden role="dialog" aria-label="Connect bike">
   <div class="dev"><div class="t"><b>Trainer</b><span id="ds-trainer">Not connected</span></div><button id="bt">Connect</button></div>
+  <div class="dev"><div class="t"><b>Heart rate</b><span id="ds-heart">Not connected</span></div><button id="hrbt" title="Connect a Bluetooth heart rate monitor: a chest strap, an armband, or a watch that broadcasts heart rate. Put it on first, as most only wake when worn.">Connect</button></div>
   <div class="dev"><div class="t"><b>Voice</b><span id="ds-voice">Off</span></div><button id="voice" title="Say: rain, mist, overcast, sunny, skip, back, stop, carry on, hide or show. For a smart trainer: gear up, gear down, a gear number such as “four” or “gear four”, easier, harder, flat, full">Turn on</button></div>
 </div>
 <div id="toast"></div>
@@ -268,8 +298,9 @@
 <div id="streambar" hidden><b id="sb-a"></b><span id="sb-b"></span></div>
 <div id="lapsay" aria-live="polite"><small id="lapsay-a"></small><b id="lapsay-b"></b></div>
 <div id="help" hidden role="dialog" aria-label="Help">
+  <div class="brand"><b>RANDONNEUR</b><span>Ride your own Adventure!</span></div>
   <h3>Riding</h3>
-  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. With no trainer, set your power with the slider in the menu.</p>
+  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. The ride waits until the trainer is there, and pauses if it drops out. To look round without one, choose <b>Ride without a trainer</b> and set your power in the menu; such a ride is not recorded, logged or kept as your best. A Bluetooth heart rate monitor connects from the same place.</p>
   <h3>Say it</h3>
   <p>Turn on <b>Voice</b> from the same place, then say:</p>
   <dl>
@@ -300,24 +331,34 @@
   <h3>Sound</h3>
   <p>Under Sound in Settings, <b>World</b> adds birds, a stream, cowbells and a far church bell, each in its own place on the road. <b>Music</b> plays a slow piece on a loop. Each has its own volume.</p>
   <h3>Finishing</h3>
-  <p><b>Stop ride</b> shows what you did. From there you can send the ride to Strava, or download it as a file.</p>
+  <p><b>Stop ride</b> shows what you did. From there you can send the ride to intervals.icu or Strava, or download it as a file.</p>
   <button id="helpclose">Close</button>
 </div>
+<div id="wait" hidden role="status"><b id="wait-t"></b><span id="wait-n"></span>
+  <div><button id="wait-go">Connect bike</button><button id="wait-free" title="Have a look round at a power you set yourself. Such a ride is not recorded, so it cannot be sent or saved.">Ride without a trainer</button><button id="wait-stop">Stop ride</button></div></div>
 <div id="done" hidden role="dialog" aria-label="Ride stopped">
   <h3>Ride stopped</h3>
   <div class="stats">
     <div><b id="d-km">0.0</b><span>km</span></div><div><b id="d-time">0:00</b><span>riding time</span></div>
     <div><b id="d-pw">0</b><span>average watts</span></div><div><b id="d-up">0</b><span>metres climbed</span></div>
+    <div id="d-heart" hidden><b id="d-hr">0</b><span>average heart rate</span></div>
   </div>
   <div id="d-pacer" hidden></div>
   <div id="d-ghost" hidden></div>
   <div id="d-laps" hidden></div>
   <div class="acts"><button id="resume">Keep riding</button><button id="again">New ride</button></div>
-  <div class="acts" style="margin-top:8px"><button id="strava" hidden title="Sends this ride straight to your Strava. The first time, Strava asks you to sign in and allow it.">Send to Strava</button><button id="tcx" title="Saves a .tcx file of this ride, for Strava, Garmin Connect, TrainingPeaks and others.">Download ride file</button></div>
+  <div class="acts" style="margin-top:8px"><button id="strava" hidden title="Sends this ride straight to your Strava. The first time, Strava asks you to sign in and allow it.">Send to Strava</button><button id="icu" title="Sends this ride straight to your intervals.icu. The first time, it asks for your API key.">Send to intervals.icu</button><button id="tcx" title="Saves a .tcx file of this ride, for Strava, Garmin Connect, TrainingPeaks and others.">Download ride file</button></div>
+  <div id="d-nofile" hidden>Ridden without a trainer, so there is nothing to send or save.</div>
   <div id="d-strava" hidden></div>
+  <div id="d-icu" hidden role="status"></div>
+  <form id="icu-key" hidden>
+    <label for="icu-in">Paste your intervals.icu API key. You find it near the bottom of <a href="https://intervals.icu/settings" target="_blank" rel="noopener">your settings there</a>, under Developer Settings. It stays in this browser.</label>
+    <input id="icu-in" type="password" autocomplete="off" spellcheck="false" placeholder="API key">
+    <div class="acts"><button type="submit">Save and send</button><button type="button" id="icu-no">Cancel</button></div>
+  </form>
 </div>
 <div id="credit"></div>
-<div id="loading"><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
+<div id="loading"><header class="brand"><b>RANDONNEUR</b><span>Ride your own Adventure!</span></header><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
 <script>
 // Say what is being built from the first moment, before the ride's own code has loaded: each course has its own line.
 (function () { var q = new URLSearchParams(location.search), t = q.get('theme'), m = q.get('course') === 'leckhampton' ? 'Building Leckhampton Hill…' : t === 'coast' ? 'Building the headland…' : t === 'port' ? 'Opening the gate…' : t === 'christmas' ? 'Building the valley under snow…' : t === 'alpine' ? 'Building the pass…' : t === 'cotswolds' ? 'Building the lane…' : q.get('season') !== null ? 'Building the lane…' : 'Building the valley…'; document.getElementById('loadmsg').textContent = m; })();
@@ -339,9 +380,9 @@
     ['Let me tell you what I think of bicycling. I think it has done more to emancipate women than anything else in the world.', 'Susan B. Anthony, 1896']
   ];
   let i = parseInt(new URLSearchParams(location.search).get('quote'), 10), last = -1;
-  try { last = +localStorage.getItem('golden-hour-ride-quote'); } catch (e) {}
+  try { last = +localStorage.getItem('randonneur-quote'); } catch (e) {}
   if (!(i >= 1 && i <= Q.length)) { do { i = 1 + Math.floor(Math.random() * Q.length); } while (i === last); }
-  try { localStorage.setItem('golden-hour-ride-quote', i); } catch (e) {}
+  try { localStorage.setItem('randonneur-quote', i); } catch (e) {}
   const [text, by] = Q[i - 1], q = document.getElementById('quote');
   q.textContent = text; document.getElementById('quoteby').textContent = by; if (text.length > 80) q.className = 'long';
   window.quoteUntil = performance.now() + 2600 + text.split(' ').length * 190;      // about four seconds for a short line, eight for the longest
@@ -3348,6 +3389,12 @@ if (COAST) {
 /* ---------- input: keys, slider, smart trainer ---------- */
 const START = real ? 850 : 0;          // Leckhampton: begin on the lane about 150 m below where the hill steepens, not out in the vale
 const st = { s: START, v: 6, power: 220, target: 220, dist: 0, trainer: false, stopped: false, time: 0, work: 0, climb: 0, track: [], sampled: -1 };
+// Without a trainer the ride waits (held) rather than making up the watts. free: the rider chose to look round without one, at a power they set.
+// Only what a trainer measured is recorded, so a ride file never holds made-up watts. ?demo in the address starts free, for filming.
+const FREE_KEY = 'randonneur-free';               // kept for the tab, so it lasts through a change of course
+st.free = new URLSearchParams(location.search).has('demo') || SCENERY !== null || (() => { try { return sessionStorage.getItem(FREE_KEY) === '1'; } catch { return false; } })();
+st.held = !st.free; if (st.held) st.v = st.power = 0;
+const halted = () => st.stopped || st.held;              // either way nothing moves and nothing counts
 window.ride = st; st.haze = hazeCol; st.built = st0;
 st.goNear = (x, z) => { let b = 0, bd = 1e12; for (let i = 0; i < N; i++) { const d = (P[i].x - x) ** 2 + (P[i].z - z) ** 2; if (d < bd) { bd = d; b = i; } } st.s = Math.max(0, b * LEN / N - 60); return Math.round(Math.sqrt(bd)); };   // for checking: ride to the road nearest a point
 st.weather = (n, i) => setWeather(n, i); st.dbg = { featAt, P, N, OPEN }; st.st0 = st0; st.settle = uSettle; st.len = LEN;
@@ -3373,12 +3420,15 @@ addEventListener('click', () => { if (isClean()) setClean(false); });
 addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey) setClean(!isClean()); });
 // Stop ride: roll to a halt and show what you did. Keep riding carries on; New ride starts the numbers (and a new log entry) again.
 const clockTime = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
+// average heart rate, from the same points a second the ride file is made of, so both say the same. Null when no point has one.
+const avgHeart = () => { const b = st.track.map(p => p[8]).filter(n => n != null); return b.length ? Math.round(b.reduce((a, n) => a + n, 0) / b.length) : null; };
 const stopRide = () => {
   if (st.stopped) return;
   st.stopped = true; setMenu(false); if (isClean()) setClean(false);
   $('d-km').textContent = (st.dist / 1000).toFixed(st.dist < 99950 ? 2 : 1); $('d-time').textContent = clockTime(st.time);
   $('d-pw').textContent = st.time > 1 ? Math.round(st.work / st.time) : 0; $('d-up').textContent = Math.round(st.climb);
-  $('tcx').hidden = st.track.length < 2; stravaShow();
+  const bpm = avgHeart(); $('d-heart').hidden = bpm === null; if (bpm !== null) $('d-hr').textContent = bpm;
+  $('tcx').hidden = st.track.length < 2; stravaShow(); icuShow(); $('d-nofile').hidden = !st.free;
   const verdict = st.pacerResult ? st.pacerResult() : ''; $('d-pacer').hidden = !verdict; $('d-pacer').textContent = verdict;
   // the ghost's verdict first (against the ghost you rode with), then whether this ride is the new ghost
   const spooked = st.ghostResult ? st.ghostResult() : '', best = st.keepGhost ? st.keepGhost() : false;
@@ -3388,7 +3438,7 @@ const stopRide = () => {
   $('done').hidden = false; $('resume').focus();
   if (st.saveRide) st.saveRide();
 };
-// The ride as a file Strava and others can read (TCX): a point a second with time, distance, height, speed and power.
+// The ride as a file Strava and others can read (TCX): a point a second with time, distance, height, speed and power, and heart rate and cadence where they were sent.
 // A real course also gets its true position, so the ride draws on the map; the invented valley has none to give.
 // British National Grid easting/northing -> WGS84 latitude/longitude (Ordnance Survey's formulas; good to a few metres)
 const bngToLatLon = (E, N) => {
@@ -3415,10 +3465,10 @@ const bngToLatLon = (E, N) => {
 };
 const rideFile = () => {
   const iso = t => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), pts = st.track, t0 = pts[0][0];
-  const body = pts.map(([t, x, y, z, d, v, w]) => {
+  const body = pts.map(([t, x, y, z, d, v, w, c, h]) => {
     let pos = '';
     if (real && real.origin) { const [la, lo] = bngToLatLon(real.origin[0] + x, real.origin[1] - z); pos = `<Position><LatitudeDegrees>${la.toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${lo.toFixed(6)}</LongitudeDegrees></Position>`; }
-    return `<Trackpoint><Time>${iso(t)}</Time>${pos}<AltitudeMeters>${y.toFixed(1)}</AltitudeMeters><DistanceMeters>${d.toFixed(1)}</DistanceMeters>`
+    return `<Trackpoint><Time>${iso(t)}</Time>${pos}<AltitudeMeters>${y.toFixed(1)}</AltitudeMeters><DistanceMeters>${d.toFixed(1)}</DistanceMeters>${h == null ? '' : `<HeartRateBpm><Value>${Math.min(254, h)}</Value></HeartRateBpm>`}${c == null ? '' : `<Cadence>${Math.min(254, c)}</Cadence>`}`   // cadence only where the trainer sent it
       + `<Extensions><ns3:TPX><ns3:Speed>${v.toFixed(2)}</ns3:Speed><ns3:Watts>${Math.round(w)}</ns3:Watts></ns3:TPX></Extensions></Trackpoint>`;
   }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -3427,11 +3477,11 @@ const rideFile = () => {
 <Lap StartTime="${iso(t0)}"><TotalTimeSeconds>${Math.round(st.time)}</TotalTimeSeconds><DistanceMeters>${st.dist.toFixed(1)}</DistanceMeters><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod>
 <Track>
 ${body}
-</Track></Lap><Notes>Golden Hour Ride, ${st.place}</Notes></Activity></Activities>
+</Track></Lap><Notes>Randonneur, ${st.place}</Notes></Activity></Activities>
 </TrainingCenterDatabase>`;
 };
 st.rideFile = rideFile;                                    // for testing
-const rideFileName = () => { const d = new Date(st.track[0][0]), two = n => String(n).padStart(2, '0'); return `golden-hour-ride-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.tcx`; };
+const rideFileName = () => { const d = new Date(st.track[0][0]), two = n => String(n).padStart(2, '0'); return `randonneur-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.tcx`; };
 st.rideFile = () => st.track.length < 2 ? null : { name: rideFileName(), text: rideFile() };   // for the phone remote, which can fetch the file
 st.place = real ? 'Leckhampton Hill' : YEARLANE ? 'The Four Seasons' : COAST ? 'Atlantic Coast' : PORT ? 'Night Shift' : XMAS ? 'Alps at Christmas' : 'Alps';
 $('tcx').addEventListener('click', () => {
@@ -3443,7 +3493,7 @@ $('tcx').addEventListener('click', () => {
 });
 // Send to Strava. The first time, a small window opens for Strava's sign-in; the key it gives stays in this browser.
 // The ride file then goes from this browser straight to Strava. The button only shows where the site has Strava set up.
-const STRAVA_KEY = 'golden-hour-ride-strava', STRAVA_API = 'https://www.strava.com/api/v3';
+const STRAVA_KEY = 'randonneur-strava', STRAVA_API = 'https://www.strava.com/api/v3';
 const strava = { ready: false, busy: false, sent: 0 };
 const stravaKeys = () => { try { return JSON.parse(localStorage.getItem(STRAVA_KEY)) || null; } catch { return null; } };
 const stravaSay = (text, link, forget) => {
@@ -3488,8 +3538,8 @@ const sendToStrava = async () => {
       const form = new FormData();
       form.append('file', new Blob([rideFile()], { type: 'application/vnd.garmin.tcx+xml' }), rideFileName());
       form.append('data_type', 'tcx'); form.append('trainer', '1'); form.append('external_id', rideFileName());
-      form.append('name', 'Golden Hour Ride: ' + st.place);
-      form.append('description', 'Ridden indoors on Golden Hour Ride. ' + location.origin);
+      form.append('name', 'Randonneur: ' + st.place);
+      form.append('description', 'Ridden indoors on Randonneur. ' + location.origin);
       return fetch(STRAVA_API + '/uploads', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: form });
     };
     let r = await post();
@@ -3516,16 +3566,80 @@ const sendToStrava = async () => {
 };
 $('strava').addEventListener('click', sendToStrava);
 st.strava = strava;                                        // for testing
-const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3) st.v = 3; stravaReset(); };
+// Send to intervals.icu. It lets a browser upload directly, with the rider's own API key, so this needs no server of ours and works when the ride is run locally too.
+// The key is asked for once, kept in this browser only after intervals.icu has taken it, and sent nowhere else.
+const ICU_KEY = 'randonneur-intervals', ICU_API = 'https://intervals.icu/api/v1';
+const icu = { busy: false, sent: false, ride: 0 };        // ride goes up with each Keep riding or New ride, so an answer that comes after one is not shown on the next stop
+const icuKey = () => { try { return localStorage.getItem(ICU_KEY) || ''; } catch { return ''; } };
+const icuForget = () => { try { localStorage.removeItem(ICU_KEY); } catch {} };
+const icuSay = (text, link, forget) => {
+  const el = $('d-icu'); el.hidden = !text; el.textContent = text || '';
+  if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'See it there'; el.append(' ', a); }
+  if (forget) { const b = document.createElement('button'); b.textContent = 'Disconnect'; b.title = 'Forget your intervals.icu key on this computer'; b.onclick = () => { icuForget(); icuSay('Your intervals.icu key is gone from this computer.'); }; el.append(b); }
+};
+const icuShow = () => { const b = $('icu'); b.hidden = st.track.length < 2; b.disabled = icu.busy || icu.sent; b.textContent = icu.sent ? 'Sent to intervals.icu' : icu.busy ? 'Sending…' : 'Send to intervals.icu'; };
+const icuAsk = open => { $('icu-key').hidden = !open; $('icu-in').value = ''; if (open) $('icu-in').focus(); };
+const icuReset = () => { icu.ride++; icu.sent = false; icuSay(''); icuAsk(false); icuShow(); };
+const sendToIcu = async key => {
+  if (icu.busy || icu.sent || st.track.length < 2) return;
+  const ride = icu.ride, here = () => icu.ride === ride, headers = { Authorization: 'Basic ' + btoa('API_KEY:' + key) };
+  icu.busy = true; icuAsk(false); icuShow(); icuSay('Sending to intervals.icu…');
+  try {
+    const form = new FormData(), name = rideFileName(); form.append('file', new Blob([rideFile()], { type: 'application/vnd.garmin.tcx+xml' }), name);
+    const about = new URLSearchParams({ name: 'Randonneur: ' + st.place, description: 'Ridden indoors on Randonneur.', device_name: 'Randonneur', external_id: name });
+    let r; try { r = await fetch(ICU_API + '/athlete/0/activities?' + about, { method: 'POST', headers, body: form }); }      // athlete 0 is whoever the key belongs to
+    catch { throw new Error('Could not reach intervals.icu. Check your connection and try again.'); }
+    const j = await r.json().catch(() => null);
+    if (r.status === 401 || r.status === 403) { icuForget(); if (here()) { icuSay('intervals.icu did not accept that key.'); icuAsk(true); } return; }
+    if (!r.ok) throw new Error(r.status === 429 ? 'intervals.icu is busy just now. Try again in fifteen minutes.' : 'intervals.icu did not take the ride (' + (j && j.error || r.status) + '). You can still download the ride file.');
+    try { localStorage.setItem(ICU_KEY, key); } catch {}
+    const id = j && (j.id || j.activities && j.activities[0] && j.activities[0].id);
+    // an indoor ride on an invented road, not one out of doors; if this is refused, the ride is still there
+    let virtual = true;
+    if (r.status === 201 && id) virtual = await fetch(ICU_API + '/activity/' + encodeURIComponent(id), { method: 'PUT', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ type: 'VirtualRide', trainer: true }) }).then(x => x.ok, () => false);
+    if (!here()) return;
+    icu.sent = true;
+    icuSay(r.status === 201 ? 'Your ride is on intervals.icu' + (virtual ? '.' : ', but as an ordinary ride: it could not be marked as a virtual one.') : 'This ride is already on intervals.icu.', id ? 'https://intervals.icu/activities/' + encodeURIComponent(id) : '', true);
+  } catch (e) { if (here()) icuSay(e && e.message || 'That did not work. You can still download the ride file.', '', !!icuKey()); }
+  finally { icu.busy = false; icuShow(); }
+};
+$('icu').addEventListener('click', () => { const key = icuKey(); if (key) sendToIcu(key); else { icuSay(''); icuAsk($('icu-key').hidden); } });
+$('icu-no').addEventListener('click', () => { icuSay(''); icuAsk(false); });
+$('icu-in').addEventListener('keydown', e => e.stopPropagation());      // typing a key must not press the ride's keys
+$('icu-key').addEventListener('submit', e => {
+  e.preventDefault(); const key = $('icu-in').value.trim();
+  if (/^[\x21-\x7e]{8,200}$/.test(key)) sendToIcu(key); else icuSay('That does not look like an API key.');
+});
+const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3 && !st.held) st.v = 3; stravaReset(); icuReset(); };
 $('stop').addEventListener('click', stopRide);
 $('resume').addEventListener('click', resumeRide);
-$('again').addEventListener('click', () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); resumeRide(); });
+const freshRide = () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); };
+$('again').addEventListener('click', () => { freshRide(); resumeRide(); });
+// Riding without a trainer, and back: the first watts from a trainer begin a ride of their own, so made-up and real never mix.
+// Such a ride is kept nowhere: not in the ride file, the ride log, the ghost or the best lap. So it is put away while it still counts as free,
+// and a lap begun without a trainer is not finished with one.
+const setFree = on => {
+  if (!on) { freshRide(); if (st.lapVoid) st.lapVoid(); }
+  st.free = on; try { on ? sessionStorage.setItem(FREE_KEY, '1') : sessionStorage.removeItem(FREE_KEY); } catch {}
+  if (on) { setTarget(220); if (st.v < 3) st.v = 3; } else toast('Trainer connected: your ride starts now');
+};
+$('wait-go').addEventListener('click', () => setDevices(true));
+$('wait-free').addEventListener('click', () => { setDevices(false); setFree(true); });
+$('wait-stop').addEventListener('click', stopRide);
+const waitShow = () => {
+  const begun = st.track.length > 0, says = $('ds-trainer').textContent, trying = says === 'Reconnecting…';
+  $('wait').hidden = !st.held || st.stopped; if ($('wait').hidden) return;
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  put('wait-t', bike.dev ? 'Waiting for your trainer' : begun ? 'Paused: the trainer is gone' : 'Connect your trainer to ride');
+  put('wait-n', bike.dev ? 'It is connected. Give the pedals a turn.' : trying ? 'Reconnecting…' : begun ? 'Your ride is safe, and carries on when the trainer is back.' : 'The ride begins when it is there.');
+  $('wait-go').hidden = !!bike.dev; $('wait-free').hidden = begun; $('wait-stop').hidden = !begun;      // once a real ride has begun, it is not carried on with made-up watts
+};
 // Restart: back to the start with the numbers at nothing, without loading the page again, so the trainer and everything else stay as they are.
 // The ride so far stays in the log (and may be your new ghost). The button asks once, so a stray tap mid-ride costs nothing.
 const restartRide = () => {
   if (st.keepGhost) st.keepGhost();
   if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1;
-  st.s = st.s0 ?? START; st.v = 6;
+  st.s = st.s0 ?? START; st.v = st.held ? 0 : 6;
   if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); if (st.lapStart) st.lapStart();
   setMenu(false); resumeRide(); toast('Back to the start');
 };
@@ -3560,9 +3674,11 @@ $('c').addEventListener('click', () => { setMenu(false); setDevices(false); $('h
 addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey) setMenu($('menu').hidden); });
 $('logbtn').addEventListener('click', () => setTimeout(() => { if (!$('log').hidden) { setMenu(false); setDevices(false); $('help').hidden = true; } }, 0));   // after the log has opened
 /* Smart trainer. Power is read from the Cycling Power service, or from FTMS when that is all it has. If the trainer has the Fitness Machine
-   Service (FTMS), the game takes control of it and sends the road gradient, so climbs feel harder on the bike.
-   Without FTMS, or if the trainer refuses control, it stays power only. */
+   Service (FTMS), the game takes control of it and sends the road gradient, so climbs feel harder on the bike. Tacx trainers without FTMS
+   (the NEO 2 Smart, Flux, Vortex and others) take the gradient as ANT+ FE-C messages over Bluetooth instead ("FE-C over BLE").
+   With neither, or if the trainer refuses control, it stays power only. */
 const FTMS = 0x1826, FTMS_POINT = 0x2AD9, FTMS_BIKE = 0x2AD2;   // service, its Control Point, and its Indoor Bike Data
+const FEC = '6e40fec1-b5a3-f393-e0a9-e50e24dcca9e', FEC_WRITE = '6e40fec3-b5a3-f393-e0a9-e50e24dcca9e';   // Tacx FE-C over BLE: service, and where messages are written
 // Indoor Bike Data: a flags word, then only the fields the flags say are there, in a fixed order.
 // Power (bit 6) comes after speed (present when bit 0 is clear), average speed, cadence, average cadence,
 // distance (3 bytes) and resistance. Null when this packet carries no power.
@@ -3579,11 +3695,54 @@ function bikeDataPower(d) {
   if (f & 0x20) o += 2;
   return o + 2 <= d.byteLength ? d.getInt16(o, true) : null;
 }
+// Cadence (bit 2) in the same packet, in half revolutions a minute, after speed and average speed. Null when it is not there.
+function bikeDataCadence(d) {
+  if (d.byteLength < 2) return null;
+  const f = d.getUint16(0, true);
+  if (!(f & 0x04)) return null;
+  let o = 2;
+  if (!(f & 0x01)) o += 2;
+  if (f & 0x02) o += 2;
+  return o + 2 <= d.byteLength ? d.getUint16(o, true) / 2 : null;
+}
+// Cycling Power Measurement: the crank revolution data (bit 5) is a count of crank turns and the time of the last one, in 1/1024 s.
+// Cadence is the turns between two packets over the time between them. A packet with no new turn keeps the last cadence,
+// until three seconds without one says the pedals have stopped. Returns null when the trainer sends no crank data.
+const crank = { n: -1, t: 0, at: 0, rpm: 0 };
+function powerCadence(d) {
+  if (d.byteLength < 4) return null;
+  const f = d.getUint16(0, true);
+  if (!(f & 0x20)) return null;
+  let o = 4;
+  if (f & 0x01) o += 1;
+  if (f & 0x04) o += 2;
+  if (f & 0x10) o += 6;
+  if (o + 4 > d.byteLength) return null;
+  const n = d.getUint16(o, true), t = d.getUint16(o + 2, true), now = performance.now();
+  if (crank.n >= 0) {
+    const dn = (n - crank.n) & 0xFFFF, dt = (t - crank.t) & 0xFFFF;
+    if (dn && dt) { const r = dn * 60 * 1024 / dt; if (r < 250) crank.rpm = r; crank.at = now; }
+    else if (now - crank.at > 3000) crank.rpm = 0;
+  } else crank.at = now;
+  crank.n = n; crank.t = t;
+  return crank.rpm;
+}
+// FE-C over BLE (Tacx) also sends the trainer's data pages: page 25 (0x19), Specific Trainer Data, carries cadence in its third byte.
+const FEC_READ = '6e40fec2-b5a3-f393-e0a9-e50e24dcca9e';
+const fecCadence = d => d.byteLength >= 7 && d.getUint8(0) === 0xA4 && d.getUint8(4) === 0x19 && d.getUint8(6) !== 0xFF ? d.getUint8(6) : null;
+// A trainer may report cadence more than one way. The first way heard keeps it, unless it goes quiet for three seconds.
+const cadIn = (rpm, src) => {
+  if (rpm === null) return;
+  const now = performance.now();
+  if (src !== bike.cadSrc && now - bike.cadAt < 3000) return;
+  bike.cadSrc = src; bike.cadAt = now; bike.cad = rpm;
+};
 const OP_CONTROL = 0x00, OP_SIM = 0x11, OP_REPLY = 0x80, OP_OK = 0x01;
-const bike = { dev: null, known: null, point: null, busy: false, sent: 0, at: 0, fails: 0, timer: 0, tries: 0 };
+// bike.point is set while a trainer takes the gradient; bike.write(gradePct) sends it one, by FTMS or by FE-C
+const bike = { dev: null, known: null, point: null, write: null, busy: false, sent: 0, at: 0, fails: 0, timer: 0, tries: 0, cad: 0, cadAt: 0, cadSrc: '' };
 // How much of the road's gradient the trainer is asked to feel. Half by default, like most indoor games,
 // so a 10 % climb pedals like 5 %; descents count half again. ?hills=100 gives the full gradient, ?hills=0 none.
-const HILLS_KEY = 'golden-hour-ride-hills';         // kept in this browser; ?hills= sets it for one visit
+const HILLS_KEY = 'randonneur-hills';         // kept in this browser; ?hills= sets it for one visit
 let HILLS = (() => {
   const q = new URLSearchParams(location.search).get('hills');
   let n = 50; try { const k = localStorage.getItem(HILLS_KEY); if (k !== null && isFinite(+k)) n = +k; } catch {}
@@ -3612,8 +3771,23 @@ const setGear = n => {
   bike.at = 0; if (bike.point) sendGrade();        // tell the trainer now, not on the next quarter-second tick
   return 'Gear ' + GEAR;
 };
-const TRAINER_KEY = 'golden-hour-ride-trainer';     // the last trainer used: { id, name }, kept in this browser
+// Cadence on screen: off unless switched on in Settings, and kept in this browser
+const CAD_KEY = 'randonneur-cadence';
+let cadOn = (() => { try { return localStorage.getItem(CAD_KEY) === '1'; } catch { return false; } })();
+const setCad = on => {
+  cadOn = !!on; $('cadsw').setAttribute('aria-checked', cadOn);
+  try { localStorage.setItem(CAD_KEY, cadOn ? '1' : '0'); } catch {}
+};
+$('cadsw').addEventListener('click', () => setCad(!cadOn));
+setCad(cadOn);
+st.setCad = setCad;                                 // for testing
+const TRAINER_KEY = 'randonneur-trainer';     // the last trainer used: { id, name }, kept in this browser
 const lastTrainer = () => { try { return JSON.parse(localStorage.getItem(TRAINER_KEY)) || null; } catch { return null; } };
+// Heart rate monitor. The ones used here are remembered in this browser, newest first: { id, name }
+const HEART_KEY = 'randonneur-heart';
+const heart = { dev: null, known: null, bpm: 0, at: -Infinity, rejoining: false, busyJoin: false, joins: new Map() };     // at: when the last reading came; -Infinity for none yet (0 would look recent just after the page loads)
+const hearts = () => { try { const a = JSON.parse(localStorage.getItem(HEART_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
+const heartNow = () => heart.dev && performance.now() - heart.at < 4000 ? heart.bpm : null;   // null when nothing has come for four seconds
 const btLabel = () => {
   const last = lastTrainer();
   const known = bike.known || (last && navigator.bluetooth && navigator.bluetooth.getDevices);
@@ -3652,14 +3826,21 @@ function simParams(gradePct) {
   return d;
 }
 
-// about once a second, or sooner when the gradient has moved by more than 0.5 %
+// about once a second, or sooner when the gradient has moved by more than 0.5 %.
+// A trainer with a motor (the Tacx NEO) spins its flywheel by itself on a descent, as if the hill were pulling you down it,
+// and on the flat lets it coast as long as a real bike would (a minute or so from riding speed). While you pedal that feels
+// right; once you stop (no power for two seconds, or none yet) the flywheel would run on with nobody on the pedals. So then
+// the trainer is told a gentle climb, and the flywheel winds down in a few seconds; the road comes back as you pedal again.
+const COAST_AFTER = 2000, PEDAL_W = 20, COAST_GRADE = 8;
 async function sendGrade() {
   const hill = Math.max(-20, Math.min(20, grade)) * (grade > 0 ? HILLS : HILLS * 0.5);
-  const now = performance.now(), g = Math.max(-20, Math.min(20, hill + (GEAR - GEAR_MID) * GEAR_STEP)), wait = now - bike.at;
+  const now = performance.now(), wait = now - bike.at;
+  let g = Math.max(-20, Math.min(20, hill + (GEAR - GEAR_MID) * GEAR_STEP));
+  if (now - (bike.pedalled || 0) > COAST_AFTER) g = Math.max(g, COAST_GRADE);
   if (!bike.point || bike.busy || wait < 250 || (wait < 1000 && Math.abs(g - bike.sent) <= 0.5)) return;
   bike.busy = true; bike.at = now;
   const point = bike.point;
-  try { await point.writeValueWithResponse(simParams(g)); bike.sent = g; bike.fails = 0; }
+  try { await bike.write(g); bike.sent = g; bike.fails = 0; }
   catch (err) {
     // three misses in a row: give up on gradient and carry on with power only
     if (bike.point === point && ++bike.fails >= 3) { bike.point = null; clearInterval(bike.timer); btLabel(); }
@@ -3667,14 +3848,38 @@ async function sendGrade() {
   bike.busy = false;
 }
 
+// ANT+ FE-C over BLE (Tacx): each write is one ANT message, sync byte, length 9, Acknowledged Data (0x4F), channel 5,
+// an 8-byte data page, then the XOR of everything before it.
+const fecMessage = page => { const m = [0xA4, 0x09, 0x4F, 0x05, ...page]; m.push(m.reduce((a, b) => a ^ b, 0)); return Uint8Array.from(m); };
+// Data page 51, Track Resistance: gradient in 0.01 % from -200 %, rolling resistance in 0.00005, matching simParams
+function fecGrade(gradePct) {
+  const g = Math.round((gradePct + 200) * 100);
+  return fecMessage([0x33, 0xFF, 0xFF, 0xFF, 0xFF, g & 0xFF, g >> 8, Math.round(0.004 / 0.00005)]);
+}
+// Data page 50, Wind Resistance: drag (half rho CdA) in 0.01 kg/m, wind speed in km/h from -127, drafting factor in 0.01.
+// Sent once, so the trainer's drag matches the ride's own physics rather than FE-C's heavier default.
+const fecWind = () => fecMessage([0x32, 0xFF, 0xFF, 0xFF, 0xFF, Math.round(0.5 * 1.2 * 0.32 / 0.01), 127, 100]);
+
+async function fecStart(server) {
+  const ch = await (await server.getPrimaryService(FEC)).getCharacteristic(FEC_WRITE);
+  const send = ch.properties.write ? b => ch.writeValueWithResponse(b) : b => ch.writeValueWithoutResponse(b);
+  await send(fecWind());                                    // also shows the trainer takes our messages before we say it does
+  return { point: ch, write: g => send(fecGrade(g)) };
+}
+
 async function ftmsStart(server) {
+  let got = null;
   try {
     const point = await (await server.getPrimaryService(FTMS)).getCharacteristic(FTMS_POINT);
     await point.startNotifications();
     await ftmsAsk(point, [OP_CONTROL]);
-    Object.assign(bike, { point, busy: false, sent: 0, at: 0, fails: 0 });
-    bike.timer = setInterval(sendGrade, 250);
-  } catch (err) { bike.point = null; }                     // no FTMS, or control not given: power only
+    got = { point, write: g => point.writeValueWithResponse(simParams(g)) };
+  } catch (err) {                                           // no FTMS, or control not given: try Tacx FE-C over BLE
+    try { got = await fecStart(server); } catch (err2) {}   // neither: power only
+  }
+  if (!got) { bike.point = bike.write = null; return; }
+  Object.assign(bike, got, { busy: false, sent: 0, at: 0, fails: 0 });
+  bike.timer = setInterval(sendGrade, 250);
 }
 
 // give up on a slow Bluetooth step instead of hanging on it
@@ -3688,38 +3893,56 @@ async function useTrainer(dev) {
   catch (err) { try { dev.gatt.disconnect(); } catch {} throw err; }
   // Power comes from the Cycling Power service when the trainer has it; some trainers and smart bikes only
   // report it inside FTMS's Indoor Bike Data, so that is the fallback.
-  let ch, read;
+  let ch, read, cadence;
   try {
     ch = await (await server.getPrimaryService('cycling_power')).getCharacteristic('cycling_power_measurement');
-    read = d => d.getInt16(2, true);
+    read = d => d.getInt16(2, true); cadence = powerCadence; crank.n = -1; crank.rpm = 0;
   } catch (err) {
-    try { ch = await (await server.getPrimaryService(FTMS)).getCharacteristic(FTMS_BIKE); read = bikeDataPower; }
+    try { ch = await (await server.getPrimaryService(FTMS)).getCharacteristic(FTMS_BIKE); read = bikeDataPower; cadence = bikeDataCadence; }
     catch (err2) { try { dev.gatt.disconnect(); } catch {} throw new Error('no power'); }
   }
   await ch.startNotifications();
   ch.addEventListener('characteristicvaluechanged', e => {
+    cadIn(cadence(e.target.value), 'power');
     const w = read(e.target.value); if (w === null) return;   // an Indoor Bike Data packet without power in it
-    st.trainer = true; bike.heard = performance.now(); setTarget(w);
+    const first = !bike.heard; if (first && st.free) setFree(false);
+    st.trainer = true; bike.heard = performance.now(); if (w >= PEDAL_W) bike.pedalled = bike.heard; setTarget(w);
+    if (first) st.power = st.target;                        // the first reading counts at once; gliding to it would record watts nobody pushed
   });
   if (!watched.has(dev)) {
     watched.add(dev);
     dev.addEventListener('gattserverdisconnected', () => {
-      st.trainer = false; clearInterval(bike.timer); bike.dev = bike.point = null; btLabel();
+      st.trainer = false; clearInterval(bike.timer); bike.dev = bike.point = null; bike.cadAt = 0; btLabel();
       rejoin(dev);
     });
   }
   bike.dev = bike.known = dev; bike.tries = 0; bike.since = performance.now(); bike.heard = 0; $('bt').title = dev.name || '';
   try { localStorage.setItem(TRAINER_KEY, JSON.stringify({ id: dev.id, name: dev.name || '' })); } catch {}
   await ftmsStart(server);
+  if (cadence === powerCadence) await cadenceToo(server);
   if (dev.gatt.connected) btLabel();
+}
+
+// Power read from the Cycling Power service may come without crank data. Then cadence can still come from FTMS's Indoor Bike Data,
+// or from the FE-C pages a Tacx sends. Both are listened to if the trainer has them; nothing is lost if it has neither.
+async function cadenceToo(server) {
+  for (const [svc, chr, parse, src] of [[FTMS, FTMS_BIKE, bikeDataCadence, 'ftms'], [FEC, FEC_READ, fecCadence, 'fec']]) {
+    try {
+      const c = await within((await within(server.getPrimaryService(svc), 3000)).getCharacteristic(chr), 3000);
+      c.addEventListener('characteristicvaluechanged', e => cadIn(parse(e.target.value), src));
+      await within(c.startNotifications(), 3000);
+    } catch (err) {}
+  }
 }
 
 // the trainer dropped out (out of range, asleep, a blip): try it again a few times before giving up
 async function rejoin(dev) {
   while (!bike.dev && bike.known === dev && bike.tries < 6) {
-    bike.tries++; $('ds-trainer').textContent = 'Reconnecting…';
+    if (!bike.busyJoin) $('ds-trainer').textContent = 'Reconnecting…';
     await new Promise(r => setTimeout(r, 2500));
     if (bike.dev || bike.known !== dev) return;
+    if (bike.busyJoin) continue;                            // the rider is choosing from the list: wait, and do not count it as a try
+    bike.tries++;
     try { await useTrainer(dev); return; } catch (err) { clearInterval(bike.timer); bike.dev = bike.point = null; }
   }
   btLabel();
@@ -3728,8 +3951,10 @@ async function rejoin(dev) {
 // trainers this browser already has permission for, the one used last first
 async function knownTrainers() {
   const list = bike.known ? [bike.known] : [], last = lastTrainer();
+  // not a heart rate monitor: it has no power to give, and trying it would end by disconnecting it (unless the trainer itself is the monitor)
+  const strap = d => hearts().some(h => h.id === d.id) && !(last && last.id === d.id);
   if (navigator.bluetooth.getDevices) {
-    try { for (const d of await navigator.bluetooth.getDevices()) if (!list.includes(d)) (last && d.id === last.id ? list.unshift(d) : list.push(d)); } catch {}
+    try { for (const d of await navigator.bluetooth.getDevices()) if (!list.includes(d) && !strap(d)) (last && d.id === last.id ? list.unshift(d) : list.push(d)); } catch {}
   }
   return list;
 }
@@ -3746,7 +3971,7 @@ $('h-power').addEventListener('click', () => { if ($('h-power').classList.contai
 $('bt').addEventListener('click', async () => {
   if (!navigator.bluetooth) { $('ds-trainer').textContent = 'Needs Chrome or Edge'; return; }
   if (bike.busyJoin) return;
-  bike.busyJoin = true; bike.tries = 99;                    // a click takes over from any automatic retry
+  bike.busyJoin = true;                                     // the automatic retry waits while this does its work, and carries on if it comes to nothing
   try {
     if (!bike.dev) {
       for (const dev of await knownTrainers()) {
@@ -3757,7 +3982,7 @@ $('bt').addEventListener('click', async () => {
     // nothing remembered, or it did not answer: show the browser's list of trainers nearby
     btLabel();
     $('ds-trainer').textContent = 'Pick your trainer from the list, then press Pair';   // the browser's own box opens next; we cannot restyle it, only introduce it
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['cycling_power'] }, { services: [FTMS] }], optionalServices: ['cycling_power', FTMS] });
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['cycling_power'] }, { services: [FTMS] }, { services: [FEC] }], optionalServices: ['cycling_power', FTMS, FEC] });
     $('ds-trainer').textContent = 'Connecting…';
     if (bike.dev && bike.dev !== dev) { const old = bike.dev; bike.known = dev; try { old.gatt.disconnect(); } catch {} }
     await useTrainer(dev);
@@ -3774,7 +3999,7 @@ setHills(HILLS * 100);
 // Choosing another course reloads the page, and a reload drops the trainer. So as the page goes, note that a trainer was
 // connected; and as the next page arrives, go straight back to it, with no click where the browser allows that. Where it
 // does not, Connect bike opens with one Reconnect button to press.
-const REJOIN_KEY = 'golden-hour-ride-rejoin';
+const REJOIN_KEY = 'randonneur-rejoin';
 addEventListener('pagehide', () => { try { if (bike.dev) sessionStorage.setItem(REJOIN_KEY, Date.now()); } catch {} });
 (async () => {
   let t = 0; try { t = +sessionStorage.getItem(REJOIN_KEY); sessionStorage.removeItem(REJOIN_KEY); } catch {}
@@ -3793,6 +4018,106 @@ addEventListener('pagehide', () => { try { if (bike.dev) sessionStorage.setItem(
   if (bike.dev) btLabel(); else ask();
 })();
 st.rejoinKey = REJOIN_KEY;
+
+/* ---------- heart rate monitor (Bluetooth) ----------
+   Any monitor with the standard Heart Rate service: chest straps, most armbands, and watches set to broadcast. */
+// Heart Rate Measurement: a flags byte, then the rate in one byte, or in two when bit 0 is set. 0 means the monitor has no reading.
+// Bit 2 says the monitor can tell whether it touches the skin, and bit 1 that it does. Off the skin a strap goes on repeating its last rate, so that is no reading either.
+function heartRate(d) {
+  if (d.byteLength < 2) return null;
+  const f = d.getUint8(0), wide = f & 0x01;
+  if ((f & 0x06) === 0x04) return null;
+  if (wide && d.byteLength < 3) return null;
+  return (wide ? d.getUint16(1, true) : d.getUint8(1)) || null;
+}
+const heartLabel = () => {
+  $('dd-heart').className = 'dd' + (heart.dev ? ' ok' : '');
+  $('ds-heart').textContent = heart.dev ? heart.dev.name || 'Connected' : 'Not connected';
+  $('hrbt').textContent = heart.dev ? 'Change' : heart.known || (hearts().length && navigator.bluetooth && navigator.bluetooth.getDevices) ? 'Reconnect' : 'Connect';
+};
+const heartWatched = new WeakSet();
+// one try at a time for each monitor: a click while it is being retried joins that try, so neither cuts the other off
+const useHeart = dev => {
+  if (!heart.joins.has(dev)) heart.joins.set(dev, joinHeart(dev).finally(() => heart.joins.delete(dev)));
+  return heart.joins.get(dev);
+};
+async function joinHeart(dev) {
+  const old = heart.dev;
+  let ch;
+  try {
+    const server = await within(dev.gatt.connect(), 8000);
+    ch = await within((await within(server.getPrimaryService('heart_rate'), 8000)).getCharacteristic('heart_rate_measurement'), 8000);
+    await within(ch.startNotifications(), 8000);
+  } catch (err) { if (dev !== bike.dev && dev !== old) try { dev.gatt.disconnect(); } catch {} throw err; }   // some trainers pass on a heart rate: never hang up on the trainer
+  ch.addEventListener('characteristicvaluechanged', e => {
+    const n = heartRate(e.target.value); if (n === null || heart.dev !== dev) return;
+    heart.bpm = n; heart.at = performance.now();
+  });
+  if (!heartWatched.has(dev)) {
+    heartWatched.add(dev);
+    dev.addEventListener('gattserverdisconnected', () => { if (heart.dev !== dev) return; heart.dev = null; heartLabel(); rejoinHeart(); });
+  }
+  heart.dev = heart.known = dev; heart.at = -Infinity;
+  try { localStorage.setItem(HEART_KEY, JSON.stringify([{ id: dev.id, name: dev.name || '' }, ...hearts().filter(h => h.id !== dev.id)].slice(0, 8))); } catch {}
+  if (old && old !== dev && old !== bike.dev) try { old.gatt.disconnect(); } catch {}
+  heartLabel();
+}
+// it dropped out: keep trying for ten minutes or so. A strap hangs up by itself when it loses the skin or dries out, and is back once it is moist again
+async function rejoinHeart() {
+  if (heart.rejoining) return;
+  heart.rejoining = true;
+  for (let go = 0; go < 60 && !heart.dev; go++) {
+    if (!heart.busyJoin) $('ds-heart').textContent = 'Reconnecting…';
+    await new Promise(r => setTimeout(r, 2500));
+    if (!heart.dev && !heart.busyJoin) try { await useHeart(heart.known); } catch (err) {}
+  }
+  heart.rejoining = false;
+  if (!heart.busyJoin) heartLabel();
+}
+// the monitor used last, if this browser still has permission for it
+async function knownHeart() {
+  if (heart.known) return heart.known;
+  const last = hearts()[0];
+  if (!last || !navigator.bluetooth.getDevices) return null;
+  try { return (await navigator.bluetooth.getDevices()).find(d => d.id === last.id) || null; } catch { return null; }
+}
+$('hrbt').addEventListener('click', async () => {
+  if (!navigator.bluetooth) { $('ds-heart').textContent = 'Needs Chrome or Edge'; return; }
+  if (heart.busyJoin) return;
+  heart.busyJoin = true;
+  try {
+    if (!heart.dev && !heart.rejoining) {                   // (while it is being retried anyway, go straight to the list)
+      const dev = await knownHeart();
+      if (dev) { $('ds-heart').textContent = 'Reconnecting…'; try { await within(useHeart(dev), 4000); return; } catch (err) {} }   // four seconds: the browser only shows its list within five of the click
+    }
+    $('ds-heart').textContent = 'Pick your monitor from the list, then press Pair';
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    $('ds-heart').textContent = 'Connecting…';
+    await useHeart(dev);
+  } catch (err) {
+    heartLabel();
+    if (!(err && err.name === 'NotFoundError')) $('ds-heart').textContent = "Couldn't connect" + (heart.dev ? ', still using ' + (heart.dev.name || 'the last one') : '. Is it on you, and not in use by another app?');   // NotFoundError: the list was closed without picking one
+  }
+  finally { heart.busyJoin = false; }
+});
+heartLabel();
+st.useHeart = useHeart; st.heart = heart;                  // for testing without a monitor
+// and back to it after a change of course, as with the trainer
+const HEART_REJOIN = 'randonneur-heart-rejoin';
+addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem(HEART_REJOIN, Date.now()); } catch {} });
+(async () => {
+  let t = 0; try { t = +sessionStorage.getItem(HEART_REJOIN); sessionStorage.removeItem(HEART_REJOIN); } catch {}
+  if (!t || Date.now() - t > 120000 || !navigator.bluetooth) return;
+  heart.busyJoin = true; $('ds-heart').textContent = 'Reconnecting…';
+  try {
+    for (let go = 0; go < 3 && !heart.dev; go++) {
+      if (go) await new Promise(r => setTimeout(r, 1500));
+      const dev = await knownHeart(); if (!dev) break;
+      try { await useHeart(dev); } catch (err) {}
+    }
+  } finally { heart.busyJoin = false; }
+  if (!heart.dev) { heartLabel(); setDevices(true); $('ds-heart').textContent = 'Press ' + $('hrbt').textContent + ' to carry on'; }
+})();
 
 /* ---------- handlebar controller (Bluetooth) ----------
    Two kinds connect here. Zwift Ride handlebars talk to the ride directly: after a "RideOn" greeting they send
@@ -3923,7 +4248,7 @@ st.rejoinKey = REJOIN_KEY;
       try {                                              // tell the controller who we are and which buttons we use
         const txt = t => [t.length, ...new TextEncoder().encode(t)], ids = Object.keys(ACT).map(Number);
         const info = await svc.getCharacteristic(APPINFO);
-        await info.writeValueWithoutResponse(new Uint8Array([0x04, 0x01, ...txt('golden-hour-ride'), ...txt('1.0'), ids.length, ...ids]));
+        await info.writeValueWithoutResponse(new Uint8Array([0x04, 0x01, ...txt('randonneur'), ...txt('1.0'), ids.length, ...ids]));
       } catch {}
       label('Controller: ready');
     } catch (err) {
@@ -3941,15 +4266,15 @@ st.rejoinKey = REJOIN_KEY;
 
 /* ---------- ride log: distance ridden, kept in this browser (localStorage) ---------- */
 {
-  const KEY = 'golden-hour-ride-log', MIN = 100;         // rides under 100 m are not kept
+  const KEY = 'randonneur-log', MIN = 100;         // rides under 100 m are not kept
   const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
   const ride = { t: new Date().toISOString(), c: RIDE_ID, m: 0, s: 0 };
   let last = performance.now(), ok = true;
   const save = () => {
     const now = performance.now();
-    if (!document.hidden && !st.stopped) ride.s += Math.min(10, (now - last) / 1000);
+    if (!document.hidden && !halted()) ride.s += Math.min(10, (now - last) / 1000);
     last = now; ride.m = Math.round(st.dist);
-    if (ride.m < MIN) return;
+    if (st.free || ride.m < MIN) return;                  // a ride without a trainer is not logged
     const all = load().filter(r => r.t !== ride.t); all.push({ ...ride, s: Math.round(ride.s) });
     try { localStorage.setItem(KEY, JSON.stringify(all.slice(-300))); ok = true; } catch { ok = false; }
   };
@@ -3959,7 +4284,7 @@ st.rejoinKey = REJOIN_KEY;
   const day = t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   const mins = s => s < 3600 ? Math.round(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
   const draw = () => {
-    const all = load().filter(r => r.t !== ride.t); if (st.dist >= MIN) all.push({ ...ride, m: Math.round(st.dist) });
+    const all = load().filter(r => r.t !== ride.t); if (!st.free && st.dist >= MIN) all.push({ ...ride, m: Math.round(st.dist) });
     const today = new Date().toDateString(), sum = f => all.filter(f).reduce((a, r) => a + r.m, 0);
     const rows = all.slice(-10).reverse().map(r => `<tr><td>${day(r.t)}</td><td class="muted">${r.c === 'leckhampton' ? 'Leckhampton' : 'Alps'}</td><td class="muted">${mins(r.s)}</td><td>${km(r.m)} km</td></tr>`).join('');
     box.innerHTML = `<h3>Ride log</h3><div class="tot"><div><b>${km(sum(r => new Date(r.t).toDateString() === today))}</b><span>km today</span></div>` +
@@ -4189,7 +4514,7 @@ function stepXmas(dt) {
    and thins out in the rain. The Christmas ride keeps its own sounds, made in the browser; the switch covers those too.
    Music is one slow piece per season. It never restarts with a jump: each time round, the last six seconds fade out
    while the first six fade in over them, and the next time round is always queued before the present one ends. */
-const SND_KEY = 'golden-hour-ride-sound', MUSIC_X = 6;
+const SND_KEY = 'randonneur-sound', MUSIC_X = 6;
 const snd = { world: true, music: false, wv: 0.6, mv: 0.5, bufs: {}, emit: null, mus: { next: 0, last: -1, live: [] }, spose: mkPose() };
 try { const k = JSON.parse(localStorage.getItem(SND_KEY)); if (k) for (const f of ['world', 'music', 'wv', 'mv']) if (typeof k[f] === typeof snd[f]) snd[f] = k[f]; } catch {}
 const sndBuf = name => snd.bufs[name] ||= fetch(`assets/sound/${name}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => audio.ac.decodeAudioData(b)).catch(() => null);
@@ -4342,7 +4667,7 @@ const tagAt = new V3();                                   // (their watts sit un
 function stepPacer(dt) {
   if (!pacer.on) return;
   const pp = at(st.s + pacer.gap, pacer.pose);
-  if (!st.stopped) {
+  if (!halted()) {
     // a friendly pacer eases to just over half power while you are more than 20 seconds behind
     const want = pacer.wait && pacer.secs > 20 ? pacer.watts * 0.55 : pacer.watts;
     pacer.pw += (want - pacer.pw) * Math.min(1, dt * 1.5);
@@ -4363,7 +4688,7 @@ function stepPacer(dt) {
    the ride was faster on average than the ghost kept for this course, it becomes the new ghost (kept in this browser).
    Turned on, the ghost sets off beside you and replays that ride second by second. Like the pacer it is kept as a gap,
    so skipping along the course carries it with you, and it waits while you are stopped. */
-const GHOST_KEY = 'golden-hour-ride-ghost-' + RIDE_ID, GHOST_MIN = 300, GHOST_MAX = 10800;   // five minutes at least, three hours at most
+const GHOST_KEY = 'randonneur-ghost-' + RIDE_ID, GHOST_MIN = 300, GHOST_MAX = 10800;   // five minutes at least, three hours at most
 const ghost = { on: false, rec: null, t0: 0, d0: 0, gap: 0, secs: 0, done: false, crank: 0, pose: mkPose(), rig: new THREE.Group(), legs: [] };
 buildRider(ghost, true);
 const trace = [];                                        // this ride: metres ridden at second 0, 1, 2, ...
@@ -4373,7 +4698,7 @@ let bestGhost = loadGhost();
 const ghostKmh = d => (d[d.length - 1] - d[0]) / (d.length - 1) * 3.6;
 // keep this ride as the ghost if it is long enough and faster than the one kept; true when it was
 const keepGhost = () => {
-  if (trace.length - 1 < GHOST_MIN) return false;
+  if (st.free || trace.length - 1 < GHOST_MIN) return false;      // nor is a ride without a trainer, at any speed
   const same = bestGhost && bestGhost.t === traceId;       // this ride is already the ghost: keep the longer trace of it
   if (bestGhost && (same ? trace.length <= bestGhost.d.length : ghostKmh(trace) <= ghostKmh(bestGhost.d))) return false;
   bestGhost = { t: traceId, d: trace.slice() };
@@ -4417,14 +4742,14 @@ st.ghostResult = () => {
   return !t ? 'Level with your ghost' : ghost.secs > 0 ? `Your ghost is ${by} ahead of you` : `You are ${by} ahead of your ghost`;
 };
 function stepGhost(dt) {
-  if (!st.stopped) while (trace.length <= st.time && trace.length <= GHOST_MAX) trace.push(Math.round(st.dist * 10) / 10);
+  if (!halted()) while (trace.length <= st.time && trace.length <= GHOST_MAX) trace.push(Math.round(st.dist * 10) / 10);
   if (!ghost.on || ghost.done) return;
   const d = ghost.rec.d, n = st.time - ghost.t0, i = Math.floor(n);
   if (i >= d.length - 1) { ghost.done = true; ghost.rig.visible = false; return; }   // its ride has run out
   const gd = d[i] + (d[i + 1] - d[i]) * (n - i) - d[0], gv = d[i + 1] - d[i];
   ghost.gap = gd - (st.dist - ghost.d0);
   ghost.secs = ghost.gap > 0 ? ghost.gap / Math.max(st.v, 1.5) : ghost.gap / Math.max(gv, 1.5);
-  if (!st.stopped && gv > 0.3) { ghost.crank += dt * Math.PI * 2 * 85 / 60; ghost.pedal(); }
+  if (!halted() && gv > 0.3) { ghost.crank += dt * Math.PI * 2 * 85 / 60; ghost.pedal(); }
   const pp = at(st.s + ghost.gap, ghost.pose);
   ghost.rig.position.copy(pp.p).addScaledVector(pp.r, LANE + (pacer.on ? 1.6 : 0.9));   // the pacer's line, or beside it when both ride
   tagAt.copy(ghost.rig.position).add(pp.t); ghost.rig.lookAt(tagAt);
@@ -4437,7 +4762,7 @@ let lean = 0, phase = 0, grade = 0, huT = 0, first = true;
    are riders at a fixed power, whose lap the game works out by riding the course itself with the same sums it uses for
    you; My best is your own best lap. It is deliberately quiet: one line of text at each quarter, gold when you are ahead,
    plain when you are behind, never red, and past a minute behind it stops counting. A lap with a skip in it does not count. */
-const LAP_KEY = 'golden-hour-ride-lap-' + RIDE_ID, LAP_SET = 'golden-hour-ride-laptarget', LSTEP = 25, LN = Math.ceil(LEN / LSTEP);
+const LAP_KEY = 'randonneur-lap-' + RIDE_ID, LAP_SET = 'randonneur-laptarget', LSTEP = 25, LN = Math.ceil(LEN / LSTEP);
 const LEVELS = { easy: ['Easy', 130], steady: ['Steady', 170], strong: ['Strong', 240] };   // on the Alps lap: about 11:00, 8:40 and 7:00
 const lap = { live: true, n: 1, t: 0, p: 0, splits: [0], done: [], target: 'off', said: 0, sayT: 0, tables: {} }, lpose = mkPose();
 let bestLap = (() => { try { const b = JSON.parse(localStorage.getItem(LAP_KEY)); return b && Array.isArray(b.s) && b.s.length === LN + 1 ? b : null; } catch { return null; } })();
@@ -4487,8 +4812,8 @@ const finishLap = () => {
   while (lap.splits.length < LN) lap.splits.push(t);
   lap.splits[LN] = t; lap.done.push(t);
   // the end of a lap is good news or no news
-  const good = !prev ? 'Your first lap here' : t < prev.t ? `Your best here, by ${secs(prev.t - t)}` : T && lap.target !== 'best' && t < T[LN] ? `${secs(T[LN] - t)} inside ${targetName()}` : '';
-  if (!prev || t < prev.t) { bestLap = { t: +t.toFixed(1), s: lap.splits.map(x => +x.toFixed(1)) }; try { localStorage.setItem(LAP_KEY, JSON.stringify(bestLap)); } catch {} lapNote(); }
+  const good = st.free ? '' : !prev ? 'Your first lap here' : t < prev.t ? `Your best here, by ${secs(prev.t - t)}` : T && lap.target !== 'best' && t < T[LN] ? `${secs(T[LN] - t)} inside ${targetName()}` : '';
+  if (!st.free && (!prev || t < prev.t)) { bestLap = { t: +t.toFixed(1), s: lap.splits.map(x => +x.toFixed(1)) }; try { localStorage.setItem(LAP_KEY, JSON.stringify(bestLap)); } catch {} lapNote(); }
   if (lap.target !== 'off') good ? lapSay(`Lap ${lap.n} · ${clockTime(t)}`, good, true, 8) : lapSay(`Lap ${lap.n}`, clockTime(t), false, 8);
   else lapSay(`Lap ${lap.n}`, clockTime(t), false, 6);          // with no target: just the lap and its time, plain, then gone
   lapPost.cross();
@@ -4500,7 +4825,7 @@ function stepLap(dt) {
   const p = (((st.s - START) % LEN) + LEN) % LEN;
   if (lap.sayT > 0 && (lap.sayT -= dt) <= 0) $('lapsay').classList.remove('on');
   if (lap.p === null) lap.p = p;                           // just skipped: pick the road up from here, no lap running
-  else if (!st.stopped) {
+  else if (!halted()) {
     const crossed = p < lap.p - LEN / 2;                   // round past the line
     if (lap.live) {
       lap.t += dt;
@@ -4610,7 +4935,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
 /* ---------- streaming view ----------
    Switched on in Settings, or by ending the address with ?stream (or ?stream=Your+name). Kept in this browser. */
 {
-  const KEY = 'golden-hour-ride-stream', sv = { on: false, name: '' };
+  const KEY = 'randonneur-stream', sv = { on: false, name: '' };
   try { Object.assign(sv, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
   if (QS.has('stream')) { sv.on = true; if (QS.get('stream')) sv.name = QS.get('stream').slice(0, 24); }
   const apply = () => {
@@ -4636,7 +4961,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
    Someone here for the first time is told nothing: every course is new to them. Christmas is announced each year from
    1 December to 6 January. (?today=2026-12-02 pretends it is that day, for testing.) */
 {
-  const KEY = 'golden-hour-ride-courses', now = new Date(QS.get('today') || Date.now()), yr = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+  const KEY = 'randonneur-courses', now = new Date(QS.get('today') || Date.now()), yr = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
   const xmasOn = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
   const NEW = [
     { id: 'coast', p: 'coast', name: 'Atlantic Coast', text: 'A clifftop road at dusk with a storm coming in off the sea.', go: '?theme=coast', here: COAST },
@@ -4644,7 +4969,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
     ...(xmasOn ? [{ id: 'christmas-' + yr, p: null, name: 'Alps at Christmas', text: 'The valley under snow at dusk, with lights in the trees and a star over the mountains.', go: '?theme=christmas', here: XMAS }] : [])
   ];
   let seen = {}, fresh = false;
-  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; fresh = !localStorage.getItem('golden-hour-ride-welcomed'); } catch {}
+  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; fresh = !localStorage.getItem('randonneur-welcomed'); } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch {} };
   for (const c of NEW) if (c.here || fresh) seen[c.id] = 'done';
   save();
@@ -4664,7 +4989,7 @@ const SCENE_PLAN = SEASON ? [['golden', 1e9]] : ALPINE ? [['alpine', 260], ['sno
   }
   st.newCourses = () => seen;
 }
-try { if (SCENERY === null && !localStorage.getItem('golden-hour-ride-welcomed')) { localStorage.setItem('golden-hour-ride-welcomed', '1'); setDevices(true); } } catch {}
+try { if (SCENERY === null && !localStorage.getItem('randonneur-welcomed')) { localStorage.setItem('randonneur-welcomed', '1'); setDevices(true); } } catch {}
 let scene_t = 0, scene_i = 0;
 // The alpine film: weather that follows the road, lap by lap. Sun; cloud and rain in the valley; then on the third lap it turns cold,
 // starts to snow halfway round and settles; and at last the sun comes out on the fresh snow. [lap it starts at, weather]
@@ -4681,7 +5006,8 @@ function tick() {
   uTime.value += dt; if (snowStep) snowStep(uTime.value); if (santaStep) santaStep(uTime.value); if (starStep) starStep(uTime.value);
 
   // power -> speed: gravity, rolling resistance and air drag
-  st.power += (st.target - st.power) * Math.min(1, dt * 3);
+  st.held = !st.free && !(bike.dev && bike.heard);
+  st.power += ((st.held ? 0 : st.target) - st.power) * Math.min(1, dt * 3);
   at(st.s, pose);
   // Descents count half, and above 54 km/h the rider feathers the brakes, so speed does not run away downhill.
   const v = st.v, slope = pose.t.y > 0 ? pose.t.y : pose.t.y * 0.5, brake = v > 15 ? MASS * 0.5 * (v - 15) : 0;
@@ -4696,11 +5022,12 @@ function tick() {
       if (i !== alpI) { setWeather(ALP_PLAN[i][1], alpI < 0); alpI = i; }
     } else if (scene_t >= SCENE_PLAN[scene_i][1]) { scene_t = 0; scene_i = (scene_i + 1) % SCENE_PLAN.length; setWeather(SCENE_PLAN[scene_i][0]); }
   }
-  if (st.stopped) st.v = Math.max(0, v - 5 * dt);          // roll to a halt; nothing counts while stopped
+  if (halted()) st.v = Math.max(0, v - 5 * dt);            // roll to a halt; nothing counts while stopped or waiting
   else {
     st.dist += st.v * dt; st.time += dt; st.work += st.power * dt; if (pose.t.y > 0) st.climb += pose.t.y * st.v * dt;
-    if (st.time - st.sampled >= 1 && st.track.length < 43200) {          // one point a second for the ride file, up to twelve hours
-      st.sampled = st.time; st.track.push([Date.now(), pose.p.x, pose.p.y, pose.p.z, st.dist, st.v, st.power]);
+    if (!st.free && st.time - st.sampled >= 1 && st.track.length < 43200) {      // one point a second for the ride file, up to twelve hours; only with a trainer
+      const cad = bike.dev && performance.now() - bike.cadAt < 4000 ? Math.round(bike.cad) : null;   // with the ride's cadence when the trainer sends it, whether or not it is on screen
+      st.sampled = st.time; st.track.push([Date.now(), pose.p.x, pose.p.y, pose.p.z, st.dist, st.v, st.power, cad, heartNow()]);
     }
   }
   st.s = (st.s + st.v * dt) % LEN;
@@ -4766,21 +5093,26 @@ function tick() {
   if (huT <= 0) {
     huT = 0.25;
     drawHeadUnit(st.v * 3.6, st.power);
-    // down here is the ride so far: average watts and time ridden. Right now (speed, watts) is on the bike computer.
-    $('h-pw').textContent = (st.time > 3 ? st.work / st.time : st.power).toFixed(0);
+    // watts right now, the same number as on the bike computer; the average is on the stop screen
+    $('h-pw').textContent = st.power.toFixed(0);
     $('h-sp').textContent = clockTime(st.time);
     $('h-gr').textContent = (grade >= 0 ? '+' : '') + grade.toFixed(1);
     $('h-di').textContent = (st.dist / 1000).toFixed(2);
+    const cad = bike.dev && performance.now() - bike.cadAt < 4000 ? Math.round(bike.cad) : null;   // a dash until the trainer sends cadence
+    $('h-cad').hidden = !cadOn; if (cadOn) $('h-ca').textContent = cad === null ? '—' : cad;
+    const bpm = heartNow();                                  // there once a monitor has connected; a dash while it is silent
+    $('h-hr').hidden = !heart.known; $('h-bpm').textContent = bpm === null ? '—' : bpm;
     if (st.stream && st.stream.on) {                         // the strip for viewers: who and where, then how it is going
       $('sb-a').textContent = [st.stream.name, st.place, 'Lap ' + lap.n].filter(Boolean).join(' · ');
       const g = $('lg-n').textContent, tg = !$('lapgap').hidden && g !== '—' ? (g[0] === '+' ? g.slice(1) + ' ahead of ' : g[0] === '−' ? g.slice(1) + ' behind ' : 'level with ') + $('lg-l').textContent : '';
-      $('sb-b').textContent = [st.power.toFixed(0) + ' W', (st.v * 3.6).toFixed(0) + ' km/h', (grade >= 0 ? '+' : '') + grade.toFixed(1) + ' %', tg].filter(Boolean).join(' · ');
+      $('sb-b').textContent = [st.power.toFixed(0) + ' W', (st.v * 3.6).toFixed(0) + ' km/h', (grade >= 0 ? '+' : '') + grade.toFixed(1) + ' %', cadOn && cad !== null ? cad + ' rpm' : '', bpm !== null ? bpm + ' bpm' : '', tg].filter(Boolean).join(' · ');
     }
     $('h-gear').hidden = $('gearrow').hidden = $('hills').hidden = !bike.point; // gears and hills only mean something while a trainer is taking the gradient
     $('h-pacer').hidden = !pacer.on; if (pacer.on) $('h-gap').textContent = gapText();
     $('h-ghost').hidden = !ghost.on; if (ghost.on) $('h-ggap').textContent = ghostGapText();
-    $('pwrrow').hidden = !!bike.dev || !TOUCH;              // the power slider only with no trainer to read and no keys to press;
-    $('pwrkeys').hidden = !!bike.dev || TOUCH;              // with a mouse and keys, plus and minus buttons instead;
+    waitShow();
+    $('pwrrow').hidden = !st.free || !!bike.dev || !TOUCH;  // the power slider only when riding without a trainer, and with no keys to press;
+    $('pwrkeys').hidden = !st.free || !!bike.dev || TOUCH;              // with a mouse and keys, plus and minus buttons instead;
     $('connrow').hidden = !!bike.dev;                       // and until a bike is connected, the way to connect one
     // say when the watts are not the rider's: no trainer at all, or one that has sent no power yet
     const mute = bike.dev && !bike.heard && performance.now() - bike.since > 5000;

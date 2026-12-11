@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Golden Hour Ride · Strava</title>
+<title>Randonneur · Strava</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2c31'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='-apple-system,Segoe UI,Roboto,Arial,sans-serif' font-size='20' font-weight='700' fill='%23eec878'%3ER%3C/text%3E%3C/svg%3E">
 <style>
   html, body { height: 100%; margin: 0; }
   body { display: grid; place-items: center; background: #1a130d; color: #fff; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: center; }
   main { max-width: 320px; padding: 24px; }
-  h1 { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+  h1 { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: #eec878; }
   p { margin: 0; }
 </style>
 </head>
 <body>
-<main><h1>Golden Hour Ride</h1><p id="msg">Connecting to Strava…</p></main>
+<main><h1>RANDONNEUR</h1><p id="msg">Connecting to Strava…</p></main>
 <script>
 // Strava sends the rider back here after they sign in. This page swaps the sign-in code for a key, leaves the key
 // in this browser for the ride (which is waiting in the other window), and closes itself.
 (async function () {
-  var q = new URLSearchParams(location.search), msg = document.getElementById('msg'), KEY = 'golden-hour-ride-strava';
+  var q = new URLSearchParams(location.search), msg = document.getElementById('msg'), KEY = 'randonneur-strava';
   var say = function (t) { msg.textContent = t; };
   var fail = function (t, why) { try { localStorage.setItem(KEY + '-result', JSON.stringify({ ok: false, why: why, at: Date.now() })); } catch (e) {} say(t); };
   history.replaceState(null, '', location.pathname);            // the sign-in code is used once; keep it out of the address bar

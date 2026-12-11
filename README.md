@@ -1,9 +1,10 @@
-# Golden Hour Ride
+<img src="assets/logo.svg" alt="Randonneur. Ride your own Adventure! Free virtual cycling. No subscription. Just ride." width="768">
 
-A proof-of-concept indoor cycling ride that runs in the browser (Three.js, one `index.html`).
-This is a fork to enhance the capabilities - especially for Tacx trainers.
+# Randonneur
 
-Live: https://golden-hour-ride.space.fast/ · Leckhampton loop: https://golden-hour-ride.space.fast/?course=leckhampton · The Four Seasons: https://golden-hour-ride.space.fast/?season=autumn · Atlantic Coast: https://golden-hour-ride.space.fast/?theme=coast
+An indoor cycling ride that runs in the browser (Three.js, one `index.html`).
+
+Randonneur is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu. The original is live at https://golden-hour-ride.space.fast/.
 
 ## What's in it
 
@@ -13,7 +14,11 @@ Live: https://golden-hour-ride.space.fast/ · Leckhampton loop: https://golden-h
 - Four looks: Golden, Overcast, Rain and Mist. Buttons at the top, keys 1–4, or by voice.
 - Skip forward and back 250 m with the arrow keys.
 - Hide everything on screen for a clean view: the Hide info button, the H key, or say "hide". Press H, click, or say "show" to bring it back.
-- Power from a slider, or from a Bluetooth trainer (Chrome or Edge). If the trainer supports resistance control (FTMS), the ride also sends it the road gradient, so climbs feel harder; the button shows "Trainer: power and gradient" or "Trainer: power only". The trainer feels half the road gradient by default; the − and + buttons beside the trainer button change that in steps of 10 %, from off to the full gradient, and the choice is kept in the browser (`?hills=` sets it for one visit). With voice on, say "easier" or "harder" to move it by 20 %, "flat" for off, or "full" for all of it. The last trainer is remembered: the button reads "Reconnect trainer" and rejoins it without the browser's device list where Chrome allows that, and a dropped connection is retried automatically.
+- The ride waits until a trainer is connected, and pauses if it drops out, so it never makes up your watts. To look round without one, choose Ride without a trainer (or end the address with `?demo`) and set the power yourself; such a ride is not recorded, so it cannot be sent or saved, and it stays out of the ride log, your ghost and your best lap.
+- Power from a Bluetooth trainer (Chrome or Edge), or set by hand when riding without one. If the trainer supports resistance control (FTMS, or Tacx's FE-C over Bluetooth on trainers without FTMS such as the NEO 2 Smart), the ride also sends it the road gradient, so climbs feel harder; the button shows "Trainer: power and gradient" or "Trainer: power only". The trainer feels half the road gradient by default; the − and + buttons beside the trainer button change that in steps of 10 %, from off to the full gradient, and the choice is kept in the browser (`?hills=` sets it for one visit). With voice on, say "easier" or "harder" to move it by 20 %, "flat" for off, or "full" for all of it. The last trainer is remembered: the button reads "Reconnect trainer" and rejoins it without the browser's device list where Chrome allows that, and a dropped connection is retried automatically.
+- Cadence from the trainer, read from its Cycling Power crank data, FTMS, or Tacx's FE-C over Bluetooth, whichever it sends. Switch on Cadence on screen under Settings → More to see it in rpm beside the watts (and in the streaming strip); it shows a dash until the trainer sends any. It is also written into the ride file, so it reaches Strava.
+- Heart rate from a Bluetooth monitor (a chest strap, an armband, or a watch that broadcasts it): connect it under Connect bike. It shows in bpm at the bottom left (and in the streaming strip), with a dash while the monitor is silent or says it is off the skin. The stop screen shows your average, and the ride file carries it to Strava. The monitor is remembered and rejoined the same way as the trainer.
+- Send the ride to intervals.icu from the stop screen, with its power, heart rate and cadence. The first time it asks for your API key (intervals.icu → Settings → Developer Settings). The key is kept in your browser and sent only to intervals.icu; Disconnect forgets it. It needs no server, so it also works when the ride is run locally. A key opens your whole intervals.icu account, so only enter it on a copy of the ride you trust.
 - Descents count half in the speed model and the rider brakes above 54 km/h, so downhill speed stays sensible.
 - Christmas sounds on the Christmas ride, all made in the browser: snow crunching under the tyres, a sleigh going by now and then (its bells shake faster the faster you ride), a church far down the valley ringing rounds, and a crackling fire and a music box playing Silent Night as you pass each chalet.
 - On the Christmas ride, three girls build a snowman in the meadow below the first chalet, by lantern light: one lifts the head on, one rolls the next ball in, and the smallest waves the carrot.
@@ -39,13 +44,14 @@ Then open http://localhost:8791/.
 ## Layout
 
 - `index.html` – the whole ride.
-- `assets/` – textures, course data, and the sounds in `assets/sound/`. `textures.js` is an embedded copy of the textures, used only when the page is opened straight from disk.
+- `assets/` – the logo, textures, course data, and the sounds in `assets/sound/`. `textures.js` is an embedded copy of the textures, used only when the page is opened straight from disk.
 - `tools/` – scripts that build the Leckhampton course data.
 - `remote/` – the phone gear shifter: the phone page, the laptop script and a small relay on Spacefast's Zero runtime. See `remote/README.md`.
 - `deploy.sh` – builds the published site from the ride plus `remote/`, and publishes it to Spacefast.
 
 ## Credits
 
+- The original ride, Golden Hour Ride: Jamie Marsland (MIT).
 - Textures: Poly Haven (CC0).
 - Terrain: Environment Agency LiDAR Composite DTM, Open Government Licence v3.0.
 - Roads, woodland and field boundaries: © OpenStreetMap contributors, ODbL.

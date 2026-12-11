@@ -6,7 +6,7 @@
   const FAST_MS = 110, IDLE_MS = 600;
   let inflight = 0;
   // The pairing code lasts as long as the tab, not the page: choosing another course reloads the page, and the phone should carry on working.
-  const KEEP = 'golden-hour-ride-remote';
+  const KEEP = 'randonneur-remote';
   let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
   if (!kept || !/^[a-z0-9]{8}$/.test(kept.code)) kept = null;
   const code = kept ? kept.code : Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
@@ -21,7 +21,7 @@
   const row = document.createElement('div'); row.className = 'dev';
   row.innerHTML = '<div class="t"><b>Gear shifter</b><span id="ds-phone">Change gear from your phone</span></div>';
   row.appendChild(btn); const devs = $('devices');
-  if (devs) devs.insertBefore(row, devs.children[1] || null); else box.appendChild(row);   // between Trainer and Voice, matching the dots
+  if (devs) devs.insertBefore(row, $('voice') ? $('voice').closest('.dev') : null); else box.appendChild(row);   // just above Voice, matching the dots
   const dot = document.createElement('span'); dot.className = 'dd'; dot.id = 'dd-phone';
   if ($('devbtn')) $('devbtn').insertBefore(dot, $('dd-voice'));
   let seen = 0;                                             // when the phone last sent anything
@@ -46,7 +46,7 @@
     snd: ride().snd ? { world: ride().snd.world, music: ride().snd.music, wv: Math.round(ride().snd.wv * 100), mv: Math.round(ride().snd.mv * 100) } : null,
     // once stopped, what the ride came to, for the phone's summary
     sum: ride().stopped ? { place: ride().place || '', km: +(ride().dist / 1000).toFixed(2), secs: Math.round(ride().time), watts: ride().time > 1 ? Math.round(ride().work / ride().time) : 0, up: Math.round(ride().climb),
-      laps: ride().laps ? ride().laps() : null, file: fileAt } : null });
+      laps: ride().laps ? ride().laps() : null, file: fileAt, nofile: !!ride().free } : null });
   let sentState = '', fileAt = 0;                           // fileAt: when the ride file last reached the relay (0 = not sent, -1 = failed)
   // The ride file goes to the relay gzipped and in parts, for the phone to fetch. Nothing is sent until the phone asks.
   const sendFile = async () => {
