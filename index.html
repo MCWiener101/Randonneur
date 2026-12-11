@@ -23,9 +23,8 @@ try { for (const old of ['rideon-', 'golden-hour-ride-']) for (const k of Object
   #loading > div { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 24px; text-align: center; }
   #loading q.long { font-size: clamp(19px, 2.5vw, 30px); max-width: 26em; }
   #loading q { font: italic 400 clamp(24px, 3.6vw, 44px)/1.25 Georgia, "Times New Roman", serif; letter-spacing: 0; text-transform: none; color: #f1e6d2; max-width: 20em; quotes: "\201C" "\201D"; }
-  /* the logo, as words: gold on the loading screen and in Help */
+  /* the logo, as words: at the top of Help */
   .brand b { display: block; font-size: 22px; font-weight: 600; letter-spacing: .01em; color: #eec878; } .brand span { display: block; margin-top: 5px; font-size: 14px; font-weight: 500; color: #fff; }
-  #loading .brand { position: absolute; top: max(34px, 6vh); left: 0; right: 0; text-align: center; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
   #help .brand { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid #55615b; }
   #loading cite { font-style: normal; font-size: 11px; letter-spacing: .2em; color: #cdb99a; }
   #loading small { font-size: 10px; letter-spacing: .18em; opacity: .55; margin-top: 26px; animation: loadpulse 2.6s ease-in-out infinite; }
@@ -358,7 +357,7 @@ try { for (const old of ['rideon-', 'golden-hour-ride-']) for (const k of Object
   </form>
 </div>
 <div id="credit"></div>
-<div id="loading"><header class="brand"><b>RANDONNEUR</b><span>Ride your own Adventure!</span></header><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
+<div id="loading"><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
 <script>
 // Say what is being built from the first moment, before the ride's own code has loaded: each course has its own line.
 (function () { var q = new URLSearchParams(location.search), t = q.get('theme'), m = q.get('course') === 'leckhampton' ? 'Building Leckhampton Hill…' : t === 'coast' ? 'Building the headland…' : t === 'port' ? 'Opening the gate…' : t === 'christmas' ? 'Building the valley under snow…' : t === 'alpine' ? 'Building the pass…' : t === 'cotswolds' ? 'Building the lane…' : q.get('season') !== null ? 'Building the lane…' : 'Building the valley…'; document.getElementById('loadmsg').textContent = m; })();
