@@ -4,7 +4,9 @@
 
 An indoor cycling ride that runs in the browser (Three.js, one `index.html`).
 
-Randonneur is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu. The original is live at https://golden-hour-ride.space.fast/.
+Live: https://randonneur.space.fast/ · Leckhampton loop: https://randonneur.space.fast/?course=leckhampton · The Four Seasons: https://randonneur.space.fast/?season=autumn · Atlantic Coast: https://randonneur.space.fast/?theme=coast
+
+Randonneur is a fork of [Golden Hour Ride](https://github.com/jamiemarsland/golden-hour-ride) by Jamie Marsland, extended for Tacx trainers, heart rate monitors and intervals.icu.
 
 ## What's in it
 
