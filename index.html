@@ -146,6 +146,7 @@
   #done[hidden] { display: none; }
   #done h3 { margin: 0 0 16px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
   #done .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; margin-bottom: 20px; font-variant-numeric: tabular-nums; }
+  #done #d-heart { grid-column: 1 / -1; }      /* a fifth number, centred on a row of its own */
   #done .stats b { display: block; font-size: 28px; font-weight: 300; }
   #done .stats span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
   #done .acts { display: flex; justify-content: center; gap: 8px; }
@@ -193,6 +194,7 @@
 <div id="hud">
   <div id="h-power"><b id="h-pw">220</b><span id="h-pwl">avg watts</span><span id="h-pwn" hidden></span></div>
   <div id="h-cad" hidden><b id="h-ca">—</b><span>rpm</span></div>
+  <div id="h-hr" hidden><b id="h-bpm">—</b><span>bpm</span></div>
   <div><b id="h-sp">0:00</b><span>time</span></div>
   <div><b id="h-gr">0.0</b><span>gradient %</span></div>
   <div><b id="h-di">0.00</b><span>km</span></div>
@@ -205,7 +207,7 @@
 </div>
 <div id="newcourse" hidden role="status"><small>New course</small><b id="nc-name"></b><span id="nc-text"></span><div><button id="nc-go">Ride it</button><button id="nc-later">Later</button></div></div>
 <div id="ctl">
-  <button id="devbtn" aria-expanded="false" title="Connect your bike, and turn on voice control"><span class="dd" id="dd-trainer"></span><span class="dd" id="dd-voice"></span><span id="devlabel">Connect bike</span></button>
+  <button id="devbtn" aria-expanded="false" title="Connect your bike and heart rate monitor, and turn on voice control"><span class="dd" id="dd-trainer"></span><span class="dd" id="dd-heart"></span><span class="dd" id="dd-voice"></span><span id="devlabel">Connect bike</span></button>
   <button id="menubtn" aria-label="Settings" aria-expanded="false" title="Settings: weather, gears, hills, pacer, sound and more (M key)"><!-- cog icon from Feather, MIT licence --><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div>
 <div id="menu" hidden>
@@ -262,6 +264,7 @@
 <div id="log" hidden></div>
 <div id="devices" hidden role="dialog" aria-label="Connect bike">
   <div class="dev"><div class="t"><b>Trainer</b><span id="ds-trainer">Not connected</span></div><button id="bt">Connect</button></div>
+  <div class="dev"><div class="t"><b>Heart rate</b><span id="ds-heart">Not connected</span></div><button id="hrbt" title="Connect a Bluetooth heart rate monitor: a chest strap, an armband, or a watch that broadcasts heart rate. Put it on first, as most only wake when worn.">Connect</button></div>
   <div class="dev"><div class="t"><b>Voice</b><span id="ds-voice">Off</span></div><button id="voice" title="Say: rain, mist, overcast, sunny, skip, back, stop, carry on, hide or show. For a smart trainer: gear up, gear down, a gear number such as “four” or “gear four”, easier, harder, flat, full">Turn on</button></div>
 </div>
 <div id="toast"></div>
@@ -271,7 +274,7 @@
 <div id="lapsay" aria-live="polite"><small id="lapsay-a"></small><b id="lapsay-b"></b></div>
 <div id="help" hidden role="dialog" aria-label="Help">
   <h3>Riding</h3>
-  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. With no trainer, set your power with the slider in the menu.</p>
+  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. With no trainer, set your power with the slider in the menu. A Bluetooth heart rate monitor connects from the same place.</p>
   <h3>Say it</h3>
   <p>Turn on <b>Voice</b> from the same place, then say:</p>
   <dl>
@@ -310,6 +313,7 @@
   <div class="stats">
     <div><b id="d-km">0.0</b><span>km</span></div><div><b id="d-time">0:00</b><span>riding time</span></div>
     <div><b id="d-pw">0</b><span>average watts</span></div><div><b id="d-up">0</b><span>metres climbed</span></div>
+    <div id="d-heart" hidden><b id="d-hr">0</b><span>average heart rate</span></div>
   </div>
   <div id="d-pacer" hidden></div>
   <div id="d-ghost" hidden></div>
@@ -3375,11 +3379,14 @@ addEventListener('click', () => { if (isClean()) setClean(false); });
 addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.metaKey && !e.ctrlKey && !e.altKey) setClean(!isClean()); });
 // Stop ride: roll to a halt and show what you did. Keep riding carries on; New ride starts the numbers (and a new log entry) again.
 const clockTime = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
+// average heart rate, from the same points a second the ride file is made of, so both say the same. Null when no point has one.
+const avgHeart = () => { const b = st.track.map(p => p[8]).filter(n => n != null); return b.length ? Math.round(b.reduce((a, n) => a + n, 0) / b.length) : null; };
 const stopRide = () => {
   if (st.stopped) return;
   st.stopped = true; setMenu(false); if (isClean()) setClean(false);
   $('d-km').textContent = (st.dist / 1000).toFixed(st.dist < 99950 ? 2 : 1); $('d-time').textContent = clockTime(st.time);
   $('d-pw').textContent = st.time > 1 ? Math.round(st.work / st.time) : 0; $('d-up').textContent = Math.round(st.climb);
+  const bpm = avgHeart(); $('d-heart').hidden = bpm === null; if (bpm !== null) $('d-hr').textContent = bpm;
   $('tcx').hidden = st.track.length < 2; stravaShow();
   const verdict = st.pacerResult ? st.pacerResult() : ''; $('d-pacer').hidden = !verdict; $('d-pacer').textContent = verdict;
   // the ghost's verdict first (against the ghost you rode with), then whether this ride is the new ghost
@@ -3390,7 +3397,7 @@ const stopRide = () => {
   $('done').hidden = false; $('resume').focus();
   if (st.saveRide) st.saveRide();
 };
-// The ride as a file Strava and others can read (TCX): a point a second with time, distance, height, speed and power.
+// The ride as a file Strava and others can read (TCX): a point a second with time, distance, height, speed and power, and heart rate and cadence where they were sent.
 // A real course also gets its true position, so the ride draws on the map; the invented valley has none to give.
 // British National Grid easting/northing -> WGS84 latitude/longitude (Ordnance Survey's formulas; good to a few metres)
 const bngToLatLon = (E, N) => {
@@ -3417,10 +3424,10 @@ const bngToLatLon = (E, N) => {
 };
 const rideFile = () => {
   const iso = t => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), pts = st.track, t0 = pts[0][0];
-  const body = pts.map(([t, x, y, z, d, v, w, c]) => {
+  const body = pts.map(([t, x, y, z, d, v, w, c, h]) => {
     let pos = '';
     if (real && real.origin) { const [la, lo] = bngToLatLon(real.origin[0] + x, real.origin[1] - z); pos = `<Position><LatitudeDegrees>${la.toFixed(6)}</LatitudeDegrees><LongitudeDegrees>${lo.toFixed(6)}</LongitudeDegrees></Position>`; }
-    return `<Trackpoint><Time>${iso(t)}</Time>${pos}<AltitudeMeters>${y.toFixed(1)}</AltitudeMeters><DistanceMeters>${d.toFixed(1)}</DistanceMeters>${c == null ? '' : `<Cadence>${Math.min(254, c)}</Cadence>`}`   // cadence only where the trainer sent it
+    return `<Trackpoint><Time>${iso(t)}</Time>${pos}<AltitudeMeters>${y.toFixed(1)}</AltitudeMeters><DistanceMeters>${d.toFixed(1)}</DistanceMeters>${h == null ? '' : `<HeartRateBpm><Value>${Math.min(254, h)}</Value></HeartRateBpm>`}${c == null ? '' : `<Cadence>${Math.min(254, c)}</Cadence>`}`   // cadence only where the trainer sent it
       + `<Extensions><ns3:TPX><ns3:Speed>${v.toFixed(2)}</ns3:Speed><ns3:Watts>${Math.round(w)}</ns3:Watts></ns3:TPX></Extensions></Trackpoint>`;
   }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -3671,6 +3678,11 @@ setCad(cadOn);
 st.setCad = setCad;                                 // for testing
 const TRAINER_KEY = 'golden-hour-ride-trainer';     // the last trainer used: { id, name }, kept in this browser
 const lastTrainer = () => { try { return JSON.parse(localStorage.getItem(TRAINER_KEY)) || null; } catch { return null; } };
+// Heart rate monitor. The ones used here are remembered in this browser, newest first: { id, name }
+const HEART_KEY = 'golden-hour-ride-heart';
+const heart = { dev: null, known: null, bpm: 0, at: -Infinity, rejoining: false, busyJoin: false, joins: new Map() };     // at: when the last reading came; -Infinity for none yet (0 would look recent just after the page loads)
+const hearts = () => { try { const a = JSON.parse(localStorage.getItem(HEART_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
+const heartNow = () => heart.dev && performance.now() - heart.at < 4000 ? heart.bpm : null;   // null when nothing has come for four seconds
 const btLabel = () => {
   const last = lastTrainer();
   const known = bike.known || (last && navigator.bluetooth && navigator.bluetooth.getDevices);
@@ -3830,8 +3842,10 @@ async function rejoin(dev) {
 // trainers this browser already has permission for, the one used last first
 async function knownTrainers() {
   const list = bike.known ? [bike.known] : [], last = lastTrainer();
+  // not a heart rate monitor: it has no power to give, and trying it would end by disconnecting it (unless the trainer itself is the monitor)
+  const strap = d => hearts().some(h => h.id === d.id) && !(last && last.id === d.id);
   if (navigator.bluetooth.getDevices) {
-    try { for (const d of await navigator.bluetooth.getDevices()) if (!list.includes(d)) (last && d.id === last.id ? list.unshift(d) : list.push(d)); } catch {}
+    try { for (const d of await navigator.bluetooth.getDevices()) if (!list.includes(d) && !strap(d)) (last && d.id === last.id ? list.unshift(d) : list.push(d)); } catch {}
   }
   return list;
 }
@@ -3895,6 +3909,106 @@ addEventListener('pagehide', () => { try { if (bike.dev) sessionStorage.setItem(
   if (bike.dev) btLabel(); else ask();
 })();
 st.rejoinKey = REJOIN_KEY;
+
+/* ---------- heart rate monitor (Bluetooth) ----------
+   Any monitor with the standard Heart Rate service: chest straps, most armbands, and watches set to broadcast. */
+// Heart Rate Measurement: a flags byte, then the rate in one byte, or in two when bit 0 is set. 0 means the monitor has no reading.
+// Bit 2 says the monitor can tell whether it touches the skin, and bit 1 that it does. Off the skin a strap goes on repeating its last rate, so that is no reading either.
+function heartRate(d) {
+  if (d.byteLength < 2) return null;
+  const f = d.getUint8(0), wide = f & 0x01;
+  if ((f & 0x06) === 0x04) return null;
+  if (wide && d.byteLength < 3) return null;
+  return (wide ? d.getUint16(1, true) : d.getUint8(1)) || null;
+}
+const heartLabel = () => {
+  $('dd-heart').className = 'dd' + (heart.dev ? ' ok' : '');
+  $('ds-heart').textContent = heart.dev ? heart.dev.name || 'Connected' : 'Not connected';
+  $('hrbt').textContent = heart.dev ? 'Change' : heart.known || (hearts().length && navigator.bluetooth && navigator.bluetooth.getDevices) ? 'Reconnect' : 'Connect';
+};
+const heartWatched = new WeakSet();
+// one try at a time for each monitor: a click while it is being retried joins that try, so neither cuts the other off
+const useHeart = dev => {
+  if (!heart.joins.has(dev)) heart.joins.set(dev, joinHeart(dev).finally(() => heart.joins.delete(dev)));
+  return heart.joins.get(dev);
+};
+async function joinHeart(dev) {
+  const old = heart.dev;
+  let ch;
+  try {
+    const server = await within(dev.gatt.connect(), 8000);
+    ch = await within((await within(server.getPrimaryService('heart_rate'), 8000)).getCharacteristic('heart_rate_measurement'), 8000);
+    await within(ch.startNotifications(), 8000);
+  } catch (err) { if (dev !== bike.dev && dev !== old) try { dev.gatt.disconnect(); } catch {} throw err; }   // some trainers pass on a heart rate: never hang up on the trainer
+  ch.addEventListener('characteristicvaluechanged', e => {
+    const n = heartRate(e.target.value); if (n === null || heart.dev !== dev) return;
+    heart.bpm = n; heart.at = performance.now();
+  });
+  if (!heartWatched.has(dev)) {
+    heartWatched.add(dev);
+    dev.addEventListener('gattserverdisconnected', () => { if (heart.dev !== dev) return; heart.dev = null; heartLabel(); rejoinHeart(); });
+  }
+  heart.dev = heart.known = dev; heart.at = -Infinity;
+  try { localStorage.setItem(HEART_KEY, JSON.stringify([{ id: dev.id, name: dev.name || '' }, ...hearts().filter(h => h.id !== dev.id)].slice(0, 8))); } catch {}
+  if (old && old !== dev && old !== bike.dev) try { old.gatt.disconnect(); } catch {}
+  heartLabel();
+}
+// it dropped out: keep trying for ten minutes or so. A strap hangs up by itself when it loses the skin or dries out, and is back once it is moist again
+async function rejoinHeart() {
+  if (heart.rejoining) return;
+  heart.rejoining = true;
+  for (let go = 0; go < 60 && !heart.dev; go++) {
+    if (!heart.busyJoin) $('ds-heart').textContent = 'Reconnecting…';
+    await new Promise(r => setTimeout(r, 2500));
+    if (!heart.dev && !heart.busyJoin) try { await useHeart(heart.known); } catch (err) {}
+  }
+  heart.rejoining = false;
+  if (!heart.busyJoin) heartLabel();
+}
+// the monitor used last, if this browser still has permission for it
+async function knownHeart() {
+  if (heart.known) return heart.known;
+  const last = hearts()[0];
+  if (!last || !navigator.bluetooth.getDevices) return null;
+  try { return (await navigator.bluetooth.getDevices()).find(d => d.id === last.id) || null; } catch { return null; }
+}
+$('hrbt').addEventListener('click', async () => {
+  if (!navigator.bluetooth) { $('ds-heart').textContent = 'Needs Chrome or Edge'; return; }
+  if (heart.busyJoin) return;
+  heart.busyJoin = true;
+  try {
+    if (!heart.dev && !heart.rejoining) {                   // (while it is being retried anyway, go straight to the list)
+      const dev = await knownHeart();
+      if (dev) { $('ds-heart').textContent = 'Reconnecting…'; try { await within(useHeart(dev), 4000); return; } catch (err) {} }   // four seconds: the browser only shows its list within five of the click
+    }
+    $('ds-heart').textContent = 'Pick your monitor from the list, then press Pair';
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    $('ds-heart').textContent = 'Connecting…';
+    await useHeart(dev);
+  } catch (err) {
+    heartLabel();
+    if (!(err && err.name === 'NotFoundError')) $('ds-heart').textContent = "Couldn't connect" + (heart.dev ? ', still using ' + (heart.dev.name || 'the last one') : '. Is it on you, and not in use by another app?');   // NotFoundError: the list was closed without picking one
+  }
+  finally { heart.busyJoin = false; }
+});
+heartLabel();
+st.useHeart = useHeart; st.heart = heart;                  // for testing without a monitor
+// and back to it after a change of course, as with the trainer
+const HEART_REJOIN = 'golden-hour-ride-heart-rejoin';
+addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem(HEART_REJOIN, Date.now()); } catch {} });
+(async () => {
+  let t = 0; try { t = +sessionStorage.getItem(HEART_REJOIN); sessionStorage.removeItem(HEART_REJOIN); } catch {}
+  if (!t || Date.now() - t > 120000 || !navigator.bluetooth) return;
+  heart.busyJoin = true; $('ds-heart').textContent = 'Reconnecting…';
+  try {
+    for (let go = 0; go < 3 && !heart.dev; go++) {
+      if (go) await new Promise(r => setTimeout(r, 1500));
+      const dev = await knownHeart(); if (!dev) break;
+      try { await useHeart(dev); } catch (err) {}
+    }
+  } finally { heart.busyJoin = false; }
+  if (!heart.dev) { heartLabel(); setDevices(true); $('ds-heart').textContent = 'Press ' + $('hrbt').textContent + ' to carry on'; }
+})();
 
 /* ---------- handlebar controller (Bluetooth) ----------
    Two kinds connect here. Zwift Ride handlebars talk to the ride directly: after a "RideOn" greeting they send
@@ -4803,7 +4917,7 @@ function tick() {
     st.dist += st.v * dt; st.time += dt; st.work += st.power * dt; if (pose.t.y > 0) st.climb += pose.t.y * st.v * dt;
     if (st.time - st.sampled >= 1 && st.track.length < 43200) {          // one point a second for the ride file, up to twelve hours
       const cad = bike.dev && performance.now() - bike.cadAt < 4000 ? Math.round(bike.cad) : null;   // with the ride's cadence when the trainer sends it, whether or not it is on screen
-      st.sampled = st.time; st.track.push([Date.now(), pose.p.x, pose.p.y, pose.p.z, st.dist, st.v, st.power, cad]);
+      st.sampled = st.time; st.track.push([Date.now(), pose.p.x, pose.p.y, pose.p.z, st.dist, st.v, st.power, cad, heartNow()]);
     }
   }
   st.s = (st.s + st.v * dt) % LEN;
@@ -4876,10 +4990,12 @@ function tick() {
     $('h-di').textContent = (st.dist / 1000).toFixed(2);
     const cad = bike.dev && performance.now() - bike.cadAt < 4000 ? Math.round(bike.cad) : null;   // a dash until the trainer sends cadence
     $('h-cad').hidden = !cadOn; if (cadOn) $('h-ca').textContent = cad === null ? '—' : cad;
+    const bpm = heartNow();                                  // there once a monitor has connected; a dash while it is silent
+    $('h-hr').hidden = !heart.known; $('h-bpm').textContent = bpm === null ? '—' : bpm;
     if (st.stream && st.stream.on) {                         // the strip for viewers: who and where, then how it is going
       $('sb-a').textContent = [st.stream.name, st.place, 'Lap ' + lap.n].filter(Boolean).join(' · ');
       const g = $('lg-n').textContent, tg = !$('lapgap').hidden && g !== '—' ? (g[0] === '+' ? g.slice(1) + ' ahead of ' : g[0] === '−' ? g.slice(1) + ' behind ' : 'level with ') + $('lg-l').textContent : '';
-      $('sb-b').textContent = [st.power.toFixed(0) + ' W', (st.v * 3.6).toFixed(0) + ' km/h', (grade >= 0 ? '+' : '') + grade.toFixed(1) + ' %', cadOn && cad !== null ? cad + ' rpm' : '', tg].filter(Boolean).join(' · ');
+      $('sb-b').textContent = [st.power.toFixed(0) + ' W', (st.v * 3.6).toFixed(0) + ' km/h', (grade >= 0 ? '+' : '') + grade.toFixed(1) + ' %', cadOn && cad !== null ? cad + ' rpm' : '', bpm !== null ? bpm + ' bpm' : '', tg].filter(Boolean).join(' · ');
     }
     $('h-gear').hidden = $('gearrow').hidden = $('hills').hidden = !bike.point; // gears and hills only mean something while a trainer is taking the gradient
     $('h-pacer').hidden = !pacer.on; if (pacer.on) $('h-gap').textContent = gapText();
