@@ -3831,9 +3831,11 @@ async function cadenceToo(server) {
 // the trainer dropped out (out of range, asleep, a blip): try it again a few times before giving up
 async function rejoin(dev) {
   while (!bike.dev && bike.known === dev && bike.tries < 6) {
-    bike.tries++; $('ds-trainer').textContent = 'Reconnecting…';
+    if (!bike.busyJoin) $('ds-trainer').textContent = 'Reconnecting…';
     await new Promise(r => setTimeout(r, 2500));
     if (bike.dev || bike.known !== dev) return;
+    if (bike.busyJoin) continue;                            // the rider is choosing from the list: wait, and do not count it as a try
+    bike.tries++;
     try { await useTrainer(dev); return; } catch (err) { clearInterval(bike.timer); bike.dev = bike.point = null; }
   }
   btLabel();
@@ -3862,7 +3864,7 @@ $('h-power').addEventListener('click', () => { if ($('h-power').classList.contai
 $('bt').addEventListener('click', async () => {
   if (!navigator.bluetooth) { $('ds-trainer').textContent = 'Needs Chrome or Edge'; return; }
   if (bike.busyJoin) return;
-  bike.busyJoin = true; bike.tries = 99;                    // a click takes over from any automatic retry
+  bike.busyJoin = true;                                     // the automatic retry waits while this does its work, and carries on if it comes to nothing
   try {
     if (!bike.dev) {
       for (const dev of await knownTrainers()) {
