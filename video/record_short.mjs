@@ -34,7 +34,7 @@ async function clip(name, secs, query, setup) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log(name, 'page error', e.message));
   await p.exposeFunction('saveChunk', (b64) => { fs.appendFileSync(OUT + PRE + name + '.webm', Buffer.from(b64, 'base64')); });
-  await p.goto('http://localhost:8793/' + query);
+  await p.goto('http://localhost:8793/' + query + (query ? '&' : '?') + 'demo');      // demo: ride without a trainer
   await p.waitForFunction(() => window.ride && window.ride.built, null, { timeout: 120000 });
   await p.keyboard.press('h');                              // hide the info; a key press also starts the sound
   await p.waitForFunction(() => window.ride.audio().audio, null, { timeout: 10000 });

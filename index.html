@@ -141,6 +141,17 @@
   #done #d-laps { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; font-variant-numeric: tabular-nums; }
   #done #d-ghost { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #cfe4ff; font-size: 14px; }
   #done #d-pacer { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #ffcf8f; font-size: 14px; }
+  /* no trainer: the ride waits, and says what for */
+  #wait { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
+    border-radius: 18px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; text-align: center; }
+  #wait[hidden], body.clean #wait, body:has(#loading) #wait { display: none; }
+  @media (max-width: 1040px) { body:has(:is(#devices, #menu, #help, #log):not([hidden])) #wait { display: none; } }      /* no room for both beside each other */
+  #wait b { display: block; font-size: 20px; font-weight: 300; } #wait span { display: block; margin: 6px 0 16px; font-size: 13px; line-height: 1.45; opacity: .82; }
+  #wait div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #wait button { font: inherit; font-size: 12px; letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+  #wait button:hover { background: rgba(255,255,255,.25); } #wait button[hidden] { display: none; }
+  #wait #wait-go { background: #ffcf8f; border-color: #ffcf8f; color: #1a1408; font-weight: 600; }
+  #done #d-nofile { margin-top: 14px; font-size: 13px; opacity: .8; }
   #done { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); max-height: 90vh; overflow-y: auto; width: min(360px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
     border-radius: 18px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; text-align: center; }
   #done[hidden] { display: none; }
@@ -278,7 +289,7 @@
 <div id="lapsay" aria-live="polite"><small id="lapsay-a"></small><b id="lapsay-b"></b></div>
 <div id="help" hidden role="dialog" aria-label="Help">
   <h3>Riding</h3>
-  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. With no trainer, set your power with the slider in the menu. A Bluetooth heart rate monitor connects from the same place.</p>
+  <p>Click <b>Connect bike</b> at the top right, connect your trainer and pedal. It needs Chrome or Edge. The ride waits until the trainer is there, and pauses if it drops out. To look round without one, choose <b>Ride without a trainer</b> and set your power in the menu; such a ride is not recorded. A Bluetooth heart rate monitor connects from the same place.</p>
   <h3>Say it</h3>
   <p>Turn on <b>Voice</b> from the same place, then say:</p>
   <dl>
@@ -312,6 +323,8 @@
   <p><b>Stop ride</b> shows what you did. From there you can send the ride to intervals.icu or Strava, or download it as a file.</p>
   <button id="helpclose">Close</button>
 </div>
+<div id="wait" hidden role="status"><b id="wait-t"></b><span id="wait-n"></span>
+  <div><button id="wait-go">Connect bike</button><button id="wait-free" title="Have a look round at a power you set yourself. Such a ride is not recorded, so it cannot be sent or saved.">Ride without a trainer</button><button id="wait-stop">Stop ride</button></div></div>
 <div id="done" hidden role="dialog" aria-label="Ride stopped">
   <h3>Ride stopped</h3>
   <div class="stats">
@@ -324,6 +337,7 @@
   <div id="d-laps" hidden></div>
   <div class="acts"><button id="resume">Keep riding</button><button id="again">New ride</button></div>
   <div class="acts" style="margin-top:8px"><button id="strava" hidden title="Sends this ride straight to your Strava. The first time, Strava asks you to sign in and allow it.">Send to Strava</button><button id="icu" title="Sends this ride straight to your intervals.icu. The first time, it asks for your API key.">Send to intervals.icu</button><button id="tcx" title="Saves a .tcx file of this ride, for Strava, Garmin Connect, TrainingPeaks and others.">Download ride file</button></div>
+  <div id="d-nofile" hidden>Ridden without a trainer, so there is nothing to send or save.</div>
   <div id="d-strava" hidden></div>
   <div id="d-icu" hidden role="status"></div>
   <form id="icu-key" hidden>
@@ -3364,6 +3378,12 @@ if (COAST) {
 /* ---------- input: keys, slider, smart trainer ---------- */
 const START = real ? 850 : 0;          // Leckhampton: begin on the lane about 150 m below where the hill steepens, not out in the vale
 const st = { s: START, v: 6, power: 220, target: 220, dist: 0, trainer: false, stopped: false, time: 0, work: 0, climb: 0, track: [], sampled: -1 };
+// Without a trainer the ride waits (held) rather than making up the watts. free: the rider chose to look round without one, at a power they set.
+// Only what a trainer measured is recorded, so a ride file never holds made-up watts. ?demo in the address starts free, for filming.
+const FREE_KEY = 'golden-hour-ride-free';               // kept for the tab, so it lasts through a change of course
+st.free = new URLSearchParams(location.search).has('demo') || SCENERY !== null || (() => { try { return sessionStorage.getItem(FREE_KEY) === '1'; } catch { return false; } })();
+st.held = !st.free; if (st.held) st.v = st.power = 0;
+const halted = () => st.stopped || st.held;              // either way nothing moves and nothing counts
 window.ride = st; st.haze = hazeCol; st.built = st0;
 st.goNear = (x, z) => { let b = 0, bd = 1e12; for (let i = 0; i < N; i++) { const d = (P[i].x - x) ** 2 + (P[i].z - z) ** 2; if (d < bd) { bd = d; b = i; } } st.s = Math.max(0, b * LEN / N - 60); return Math.round(Math.sqrt(bd)); };   // for checking: ride to the road nearest a point
 st.weather = (n, i) => setWeather(n, i); st.dbg = { featAt, P, N, OPEN }; st.st0 = st0; st.settle = uSettle; st.len = LEN;
@@ -3397,7 +3417,7 @@ const stopRide = () => {
   $('d-km').textContent = (st.dist / 1000).toFixed(st.dist < 99950 ? 2 : 1); $('d-time').textContent = clockTime(st.time);
   $('d-pw').textContent = st.time > 1 ? Math.round(st.work / st.time) : 0; $('d-up').textContent = Math.round(st.climb);
   const bpm = avgHeart(); $('d-heart').hidden = bpm === null; if (bpm !== null) $('d-hr').textContent = bpm;
-  $('tcx').hidden = st.track.length < 2; stravaShow(); icuShow();
+  $('tcx').hidden = st.track.length < 2; stravaShow(); icuShow(); $('d-nofile').hidden = !st.free;
   const verdict = st.pacerResult ? st.pacerResult() : ''; $('d-pacer').hidden = !verdict; $('d-pacer').textContent = verdict;
   // the ghost's verdict first (against the ghost you rode with), then whether this ride is the new ghost
   const spooked = st.ghostResult ? st.ghostResult() : '', best = st.keepGhost ? st.keepGhost() : false;
@@ -3579,16 +3599,33 @@ $('icu-key').addEventListener('submit', e => {
   e.preventDefault(); const key = $('icu-in').value.trim();
   if (/^[\x21-\x7e]{8,200}$/.test(key)) sendToIcu(key); else icuSay('That does not look like an API key.');
 });
-const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3) st.v = 3; stravaReset(); icuReset(); };
+const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3 && !st.held) st.v = 3; stravaReset(); icuReset(); };
 $('stop').addEventListener('click', stopRide);
 $('resume').addEventListener('click', resumeRide);
-$('again').addEventListener('click', () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); resumeRide(); });
+const freshRide = () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); };
+$('again').addEventListener('click', () => { freshRide(); resumeRide(); });
+// Riding without a trainer, and back: the first watts from a trainer begin a ride of their own, so made-up and real never mix.
+const setFree = on => {
+  st.free = on; try { on ? sessionStorage.setItem(FREE_KEY, '1') : sessionStorage.removeItem(FREE_KEY); } catch {}
+  if (on) { setTarget(220); if (st.v < 3) st.v = 3; } else { freshRide(); toast('Trainer connected: your ride starts now'); }
+};
+$('wait-go').addEventListener('click', () => setDevices(true));
+$('wait-free').addEventListener('click', () => { setDevices(false); setFree(true); });
+$('wait-stop').addEventListener('click', stopRide);
+const waitShow = () => {
+  const begun = st.track.length > 0, says = $('ds-trainer').textContent, trying = says === 'Reconnecting…';
+  $('wait').hidden = !st.held || st.stopped; if ($('wait').hidden) return;
+  const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  put('wait-t', bike.dev ? 'Waiting for your trainer' : begun ? 'Paused: the trainer is gone' : 'Connect your trainer to ride');
+  put('wait-n', bike.dev ? 'It is connected. Give the pedals a turn.' : trying ? 'Reconnecting…' : begun ? 'Your ride is safe, and carries on when the trainer is back.' : 'The ride begins when it is there.');
+  $('wait-go').hidden = !!bike.dev; $('wait-free').hidden = begun; $('wait-stop').hidden = !begun;      // once a real ride has begun, it is not carried on with made-up watts
+};
 // Restart: back to the start with the numbers at nothing, without loading the page again, so the trainer and everything else stay as they are.
 // The ride so far stays in the log (and may be your new ghost). The button asks once, so a stray tap mid-ride costs nothing.
 const restartRide = () => {
   if (st.keepGhost) st.keepGhost();
   if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1;
-  st.s = st.s0 ?? START; st.v = 6;
+  st.s = st.s0 ?? START; st.v = st.held ? 0 : 6;
   if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); if (st.lapStart) st.lapStart();
   setMenu(false); resumeRide(); toast('Back to the start');
 };
@@ -3854,7 +3891,9 @@ async function useTrainer(dev) {
   ch.addEventListener('characteristicvaluechanged', e => {
     cadIn(cadence(e.target.value), 'power');
     const w = read(e.target.value); if (w === null) return;   // an Indoor Bike Data packet without power in it
+    const first = !bike.heard; if (first && st.free) setFree(false);
     st.trainer = true; bike.heard = performance.now(); if (w >= PEDAL_W) bike.pedalled = bike.heard; setTarget(w);
+    if (first) st.power = st.target;                        // the first reading counts at once; gliding to it would record watts nobody pushed
   });
   if (!watched.has(dev)) {
     watched.add(dev);
@@ -4219,7 +4258,7 @@ addEventListener('pagehide', () => { try { if (heart.dev) sessionStorage.setItem
   let last = performance.now(), ok = true;
   const save = () => {
     const now = performance.now();
-    if (!document.hidden && !st.stopped) ride.s += Math.min(10, (now - last) / 1000);
+    if (!document.hidden && !halted()) ride.s += Math.min(10, (now - last) / 1000);
     last = now; ride.m = Math.round(st.dist);
     if (ride.m < MIN) return;
     const all = load().filter(r => r.t !== ride.t); all.push({ ...ride, s: Math.round(ride.s) });
@@ -4614,7 +4653,7 @@ const tagAt = new V3();                                   // (their watts sit un
 function stepPacer(dt) {
   if (!pacer.on) return;
   const pp = at(st.s + pacer.gap, pacer.pose);
-  if (!st.stopped) {
+  if (!halted()) {
     // a friendly pacer eases to just over half power while you are more than 20 seconds behind
     const want = pacer.wait && pacer.secs > 20 ? pacer.watts * 0.55 : pacer.watts;
     pacer.pw += (want - pacer.pw) * Math.min(1, dt * 1.5);
@@ -4689,14 +4728,14 @@ st.ghostResult = () => {
   return !t ? 'Level with your ghost' : ghost.secs > 0 ? `Your ghost is ${by} ahead of you` : `You are ${by} ahead of your ghost`;
 };
 function stepGhost(dt) {
-  if (!st.stopped) while (trace.length <= st.time && trace.length <= GHOST_MAX) trace.push(Math.round(st.dist * 10) / 10);
+  if (!halted()) while (trace.length <= st.time && trace.length <= GHOST_MAX) trace.push(Math.round(st.dist * 10) / 10);
   if (!ghost.on || ghost.done) return;
   const d = ghost.rec.d, n = st.time - ghost.t0, i = Math.floor(n);
   if (i >= d.length - 1) { ghost.done = true; ghost.rig.visible = false; return; }   // its ride has run out
   const gd = d[i] + (d[i + 1] - d[i]) * (n - i) - d[0], gv = d[i + 1] - d[i];
   ghost.gap = gd - (st.dist - ghost.d0);
   ghost.secs = ghost.gap > 0 ? ghost.gap / Math.max(st.v, 1.5) : ghost.gap / Math.max(gv, 1.5);
-  if (!st.stopped && gv > 0.3) { ghost.crank += dt * Math.PI * 2 * 85 / 60; ghost.pedal(); }
+  if (!halted() && gv > 0.3) { ghost.crank += dt * Math.PI * 2 * 85 / 60; ghost.pedal(); }
   const pp = at(st.s + ghost.gap, ghost.pose);
   ghost.rig.position.copy(pp.p).addScaledVector(pp.r, LANE + (pacer.on ? 1.6 : 0.9));   // the pacer's line, or beside it when both ride
   tagAt.copy(ghost.rig.position).add(pp.t); ghost.rig.lookAt(tagAt);
@@ -4772,7 +4811,7 @@ function stepLap(dt) {
   const p = (((st.s - START) % LEN) + LEN) % LEN;
   if (lap.sayT > 0 && (lap.sayT -= dt) <= 0) $('lapsay').classList.remove('on');
   if (lap.p === null) lap.p = p;                           // just skipped: pick the road up from here, no lap running
-  else if (!st.stopped) {
+  else if (!halted()) {
     const crossed = p < lap.p - LEN / 2;                   // round past the line
     if (lap.live) {
       lap.t += dt;
@@ -4953,7 +4992,8 @@ function tick() {
   uTime.value += dt; if (snowStep) snowStep(uTime.value); if (santaStep) santaStep(uTime.value); if (starStep) starStep(uTime.value);
 
   // power -> speed: gravity, rolling resistance and air drag
-  st.power += (st.target - st.power) * Math.min(1, dt * 3);
+  st.held = !st.free && !(bike.dev && bike.heard);
+  st.power += ((st.held ? 0 : st.target) - st.power) * Math.min(1, dt * 3);
   at(st.s, pose);
   // Descents count half, and above 54 km/h the rider feathers the brakes, so speed does not run away downhill.
   const v = st.v, slope = pose.t.y > 0 ? pose.t.y : pose.t.y * 0.5, brake = v > 15 ? MASS * 0.5 * (v - 15) : 0;
@@ -4968,10 +5008,10 @@ function tick() {
       if (i !== alpI) { setWeather(ALP_PLAN[i][1], alpI < 0); alpI = i; }
     } else if (scene_t >= SCENE_PLAN[scene_i][1]) { scene_t = 0; scene_i = (scene_i + 1) % SCENE_PLAN.length; setWeather(SCENE_PLAN[scene_i][0]); }
   }
-  if (st.stopped) st.v = Math.max(0, v - 5 * dt);          // roll to a halt; nothing counts while stopped
+  if (halted()) st.v = Math.max(0, v - 5 * dt);            // roll to a halt; nothing counts while stopped or waiting
   else {
     st.dist += st.v * dt; st.time += dt; st.work += st.power * dt; if (pose.t.y > 0) st.climb += pose.t.y * st.v * dt;
-    if (st.time - st.sampled >= 1 && st.track.length < 43200) {          // one point a second for the ride file, up to twelve hours
+    if (!st.free && st.time - st.sampled >= 1 && st.track.length < 43200) {      // one point a second for the ride file, up to twelve hours; only with a trainer
       const cad = bike.dev && performance.now() - bike.cadAt < 4000 ? Math.round(bike.cad) : null;   // with the ride's cadence when the trainer sends it, whether or not it is on screen
       st.sampled = st.time; st.track.push([Date.now(), pose.p.x, pose.p.y, pose.p.z, st.dist, st.v, st.power, cad, heartNow()]);
     }
@@ -5056,8 +5096,9 @@ function tick() {
     $('h-gear').hidden = $('gearrow').hidden = $('hills').hidden = !bike.point; // gears and hills only mean something while a trainer is taking the gradient
     $('h-pacer').hidden = !pacer.on; if (pacer.on) $('h-gap').textContent = gapText();
     $('h-ghost').hidden = !ghost.on; if (ghost.on) $('h-ggap').textContent = ghostGapText();
-    $('pwrrow').hidden = !!bike.dev || !TOUCH;              // the power slider only with no trainer to read and no keys to press;
-    $('pwrkeys').hidden = !!bike.dev || TOUCH;              // with a mouse and keys, plus and minus buttons instead;
+    waitShow();
+    $('pwrrow').hidden = !st.free || !!bike.dev || !TOUCH;  // the power slider only when riding without a trainer, and with no keys to press;
+    $('pwrkeys').hidden = !st.free || !!bike.dev || TOUCH;              // with a mouse and keys, plus and minus buttons instead;
     $('connrow').hidden = !!bike.dev;                       // and until a bike is connected, the way to connect one
     // say when the watts are not the rider's: no trainer at all, or one that has sent no power yet
     const mute = bike.dev && !bike.heard && performance.now() - bike.since > 5000;

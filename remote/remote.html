@@ -189,7 +189,7 @@
     $('su-laps').hidden = !(L && L.done.length);
     if (L && L.done.length) $('su-laps').innerHTML = L.done.map((t, i) => `<span class="${t === best ? 'best' : ''}">Lap ${i + 1}</span><span class="best">${t === best ? 'quickest today' : ''}</span><span class="${t === best ? 'best' : ''}">${clock(t)}</span>`).join('')
       + (L.best ? `<span>Your best here</span><span></span><span>${clock(L.best)}</span>` : '');
-    $('su-file').hidden = u.km <= 0;
+    $('su-file').hidden = u.km <= 0 || !!u.nofile;      // a ride without a trainer is not recorded
     if (asked && !file) { if (u.file === -1) { asked = 0; $('su-file').textContent = 'Get the ride file on this phone'; $('su-note').textContent = 'The laptop could not send the file. Try again.'; } else if (u.file > 0 && u.file !== before) fetchFile(); }
   };
   const fetchFile = async () => {

@@ -46,7 +46,7 @@
     snd: ride().snd ? { world: ride().snd.world, music: ride().snd.music, wv: Math.round(ride().snd.wv * 100), mv: Math.round(ride().snd.mv * 100) } : null,
     // once stopped, what the ride came to, for the phone's summary
     sum: ride().stopped ? { place: ride().place || '', km: +(ride().dist / 1000).toFixed(2), secs: Math.round(ride().time), watts: ride().time > 1 ? Math.round(ride().work / ride().time) : 0, up: Math.round(ride().climb),
-      laps: ride().laps ? ride().laps() : null, file: fileAt } : null });
+      laps: ride().laps ? ride().laps() : null, file: fileAt, nofile: !!ride().free } : null });
   let sentState = '', fileAt = 0;                           // fileAt: when the ride file last reached the relay (0 = not sent, -1 = failed)
   // The ride file goes to the relay gzipped and in parts, for the phone to fetch. Nothing is sent until the phone asks.
   const sendFile = async () => {
