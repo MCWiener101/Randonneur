@@ -141,7 +141,7 @@
   #done #d-laps { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; font-variant-numeric: tabular-nums; }
   #done #d-ghost { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #cfe4ff; font-size: 14px; }
   #done #d-pacer { margin: -6px 0 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); color: #ffcf8f; font-size: 14px; }
-  #done { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
+  #done { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); max-height: 90vh; overflow-y: auto; width: min(360px, calc(100vw - 36px)); box-sizing: border-box; padding: 22px 24px;
     border-radius: 18px; background: rgba(20,16,12,.8); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(10px); color: #fff; text-align: center; }
   #done[hidden] { display: none; }
   #done h3 { margin: 0 0 16px; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
@@ -149,16 +149,20 @@
   #done #d-heart { grid-column: 1 / -1; }      /* a fifth number, centred on a row of its own */
   #done .stats b { display: block; font-size: 28px; font-weight: 300; }
   #done .stats span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-  #done .acts { display: flex; justify-content: center; gap: 8px; }
+  #done .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   #done button { font: inherit; font-size: 12px; letter-spacing: .06em; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
   #done button:hover { background: rgba(255,255,255,.25); }
   #done #resume { background: rgba(255,255,255,.3); border-color: #fff; }
   #done #strava { background: #fc4c02; border-color: #fc4c02; }
   #done #strava:hover { background: #ff6a2b; }
   #done #strava:disabled { opacity: .6; cursor: default; }
-  #done #d-strava { margin-top: 12px; font-size: 13px; opacity: .9; }
-  #done #d-strava a { color: #ffb38f; }
-  #done #d-strava button { margin-left: 8px; padding: 3px 10px; font-size: 11px; }
+  #done :is(#d-strava, #d-icu) { margin-top: 12px; font-size: 13px; opacity: .9; }
+  #done :is(#d-strava, #d-icu, #icu-key) a { color: #ffb38f; }
+  #done :is(#d-strava, #d-icu) button { margin-left: 8px; padding: 3px 10px; font-size: 11px; }
+  #done #icu:disabled { opacity: .6; cursor: default; }
+  #done #icu-key { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.18); font-size: 13px; line-height: 1.45; } #done #icu-key[hidden] { display: none; }
+  #done #icu-key label { display: block; }
+  #done #icu-key input { width: 100%; box-sizing: border-box; margin: 10px 0; font: inherit; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 8px 14px; }
   #log { position: fixed; top: 62px; right: 18px; width: 270px; max-height: 70vh; overflow: auto; padding: 14px 16px; border-radius: 14px;
     background: rgba(20,16,12,.72); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(8px); font-size: 13px; color: #fff; }
   #log h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
@@ -305,7 +309,7 @@
   <h3>Sound</h3>
   <p>Under Sound in Settings, <b>World</b> adds birds, a stream, cowbells and a far church bell, each in its own place on the road. <b>Music</b> plays a slow piece on a loop. Each has its own volume.</p>
   <h3>Finishing</h3>
-  <p><b>Stop ride</b> shows what you did. From there you can send the ride to Strava, or download it as a file.</p>
+  <p><b>Stop ride</b> shows what you did. From there you can send the ride to intervals.icu or Strava, or download it as a file.</p>
   <button id="helpclose">Close</button>
 </div>
 <div id="done" hidden role="dialog" aria-label="Ride stopped">
@@ -319,8 +323,14 @@
   <div id="d-ghost" hidden></div>
   <div id="d-laps" hidden></div>
   <div class="acts"><button id="resume">Keep riding</button><button id="again">New ride</button></div>
-  <div class="acts" style="margin-top:8px"><button id="strava" hidden title="Sends this ride straight to your Strava. The first time, Strava asks you to sign in and allow it.">Send to Strava</button><button id="tcx" title="Saves a .tcx file of this ride, for Strava, Garmin Connect, TrainingPeaks and others.">Download ride file</button></div>
+  <div class="acts" style="margin-top:8px"><button id="strava" hidden title="Sends this ride straight to your Strava. The first time, Strava asks you to sign in and allow it.">Send to Strava</button><button id="icu" title="Sends this ride straight to your intervals.icu. The first time, it asks for your API key.">Send to intervals.icu</button><button id="tcx" title="Saves a .tcx file of this ride, for Strava, Garmin Connect, TrainingPeaks and others.">Download ride file</button></div>
   <div id="d-strava" hidden></div>
+  <div id="d-icu" hidden role="status"></div>
+  <form id="icu-key" hidden>
+    <label for="icu-in">Paste your intervals.icu API key. You find it near the bottom of <a href="https://intervals.icu/settings" target="_blank" rel="noopener">your settings there</a>, under Developer Settings. It stays in this browser.</label>
+    <input id="icu-in" type="password" autocomplete="off" spellcheck="false" placeholder="API key">
+    <div class="acts"><button type="submit">Save and send</button><button type="button" id="icu-no">Cancel</button></div>
+  </form>
 </div>
 <div id="credit"></div>
 <div id="loading"><div><q id="quote"></q><cite id="quoteby"></cite><small id="loadmsg">Building the ride…</small><i id="loadbar"><b></b></i></div></div>
@@ -3387,7 +3397,7 @@ const stopRide = () => {
   $('d-km').textContent = (st.dist / 1000).toFixed(st.dist < 99950 ? 2 : 1); $('d-time').textContent = clockTime(st.time);
   $('d-pw').textContent = st.time > 1 ? Math.round(st.work / st.time) : 0; $('d-up').textContent = Math.round(st.climb);
   const bpm = avgHeart(); $('d-heart').hidden = bpm === null; if (bpm !== null) $('d-hr').textContent = bpm;
-  $('tcx').hidden = st.track.length < 2; stravaShow();
+  $('tcx').hidden = st.track.length < 2; stravaShow(); icuShow();
   const verdict = st.pacerResult ? st.pacerResult() : ''; $('d-pacer').hidden = !verdict; $('d-pacer').textContent = verdict;
   // the ghost's verdict first (against the ghost you rode with), then whether this ride is the new ghost
   const spooked = st.ghostResult ? st.ghostResult() : '', best = st.keepGhost ? st.keepGhost() : false;
@@ -3525,7 +3535,51 @@ const sendToStrava = async () => {
 };
 $('strava').addEventListener('click', sendToStrava);
 st.strava = strava;                                        // for testing
-const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3) st.v = 3; stravaReset(); };
+// Send to intervals.icu. It lets a browser upload directly, with the rider's own API key, so this needs no server of ours and works when the ride is run locally too.
+// The key is asked for once, kept in this browser only after intervals.icu has taken it, and sent nowhere else.
+const ICU_KEY = 'golden-hour-ride-intervals', ICU_API = 'https://intervals.icu/api/v1';
+const icu = { busy: false, sent: false, ride: 0 };        // ride goes up with each Keep riding or New ride, so an answer that comes after one is not shown on the next stop
+const icuKey = () => { try { return localStorage.getItem(ICU_KEY) || ''; } catch { return ''; } };
+const icuForget = () => { try { localStorage.removeItem(ICU_KEY); } catch {} };
+const icuSay = (text, link, forget) => {
+  const el = $('d-icu'); el.hidden = !text; el.textContent = text || '';
+  if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'See it there'; el.append(' ', a); }
+  if (forget) { const b = document.createElement('button'); b.textContent = 'Disconnect'; b.title = 'Forget your intervals.icu key on this computer'; b.onclick = () => { icuForget(); icuSay('Your intervals.icu key is gone from this computer.'); }; el.append(b); }
+};
+const icuShow = () => { const b = $('icu'); b.hidden = st.track.length < 2; b.disabled = icu.busy || icu.sent; b.textContent = icu.sent ? 'Sent to intervals.icu' : icu.busy ? 'Sending…' : 'Send to intervals.icu'; };
+const icuAsk = open => { $('icu-key').hidden = !open; $('icu-in').value = ''; if (open) $('icu-in').focus(); };
+const icuReset = () => { icu.ride++; icu.sent = false; icuSay(''); icuAsk(false); icuShow(); };
+const sendToIcu = async key => {
+  if (icu.busy || icu.sent || st.track.length < 2) return;
+  const ride = icu.ride, here = () => icu.ride === ride, headers = { Authorization: 'Basic ' + btoa('API_KEY:' + key) };
+  icu.busy = true; icuAsk(false); icuShow(); icuSay('Sending to intervals.icu…');
+  try {
+    const form = new FormData(), name = rideFileName(); form.append('file', new Blob([rideFile()], { type: 'application/vnd.garmin.tcx+xml' }), name);
+    const about = new URLSearchParams({ name: 'Golden Hour Ride: ' + st.place, description: 'Ridden indoors on Golden Hour Ride.', device_name: 'Golden Hour Ride', external_id: name });
+    let r; try { r = await fetch(ICU_API + '/athlete/0/activities?' + about, { method: 'POST', headers, body: form }); }      // athlete 0 is whoever the key belongs to
+    catch { throw new Error('Could not reach intervals.icu. Check your connection and try again.'); }
+    const j = await r.json().catch(() => null);
+    if (r.status === 401 || r.status === 403) { icuForget(); if (here()) { icuSay('intervals.icu did not accept that key.'); icuAsk(true); } return; }
+    if (!r.ok) throw new Error(r.status === 429 ? 'intervals.icu is busy just now. Try again in fifteen minutes.' : 'intervals.icu did not take the ride (' + (j && j.error || r.status) + '). You can still download the ride file.');
+    try { localStorage.setItem(ICU_KEY, key); } catch {}
+    const id = j && (j.id || j.activities && j.activities[0] && j.activities[0].id);
+    // an indoor ride on an invented road, not one out of doors; if this is refused, the ride is still there
+    let virtual = true;
+    if (r.status === 201 && id) virtual = await fetch(ICU_API + '/activity/' + encodeURIComponent(id), { method: 'PUT', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ type: 'VirtualRide', trainer: true }) }).then(x => x.ok, () => false);
+    if (!here()) return;
+    icu.sent = true;
+    icuSay(r.status === 201 ? 'Your ride is on intervals.icu' + (virtual ? '.' : ', but as an ordinary ride: it could not be marked as a virtual one.') : 'This ride is already on intervals.icu.', id ? 'https://intervals.icu/activities/' + encodeURIComponent(id) : '', true);
+  } catch (e) { if (here()) icuSay(e && e.message || 'That did not work. You can still download the ride file.', '', !!icuKey()); }
+  finally { icu.busy = false; icuShow(); }
+};
+$('icu').addEventListener('click', () => { const key = icuKey(); if (key) sendToIcu(key); else { icuSay(''); icuAsk($('icu-key').hidden); } });
+$('icu-no').addEventListener('click', () => { icuSay(''); icuAsk(false); });
+$('icu-in').addEventListener('keydown', e => e.stopPropagation());      // typing a key must not press the ride's keys
+$('icu-key').addEventListener('submit', e => {
+  e.preventDefault(); const key = $('icu-in').value.trim();
+  if (/^[\x21-\x7e]{8,200}$/.test(key)) sendToIcu(key); else icuSay('That does not look like an API key.');
+});
+const resumeRide = () => { st.stopped = false; $('done').hidden = true; if (st.v < 3) st.v = 3; stravaReset(); icuReset(); };
 $('stop').addEventListener('click', stopRide);
 $('resume').addEventListener('click', resumeRide);
 $('again').addEventListener('click', () => { if (st.newRide) st.newRide(); st.dist = st.time = st.work = st.climb = 0; st.track = []; st.sampled = -1; if (st.pacerReset) st.pacerReset(); if (st.ghostReset) st.ghostReset(); if (st.lapReset) st.lapReset(); resumeRide(); });
